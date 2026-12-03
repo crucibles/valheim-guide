@@ -89,7 +89,18 @@
   .goal .gi .ic{width:28px;height:28px;border-radius:7px}
   .goal.bossg .gt{font-weight:600;color:var(--gold2)}
   .goal.bossg.done .gt{color:var(--muted)}
-  .goal.opt .gt::before{content:"Optional · ";color:var(--muted);font-weight:500}
+  .sideh{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .sideh span{letter-spacing:0;text-transform:none;font-weight:500;color:#7d776b}
+  .sideh::after{content:"";flex:1;height:1px;background:var(--line)}
+  body.hide-side .sidebox, body.hide-side .sidecard{display:none}
+  .toggle{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer;user-select:none}
+  .toggle input{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:99px;background:#3a3f48;position:relative;cursor:pointer;transition:background .15s;margin:0}
+  .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#e7e2d6;transition:left .15s}
+  .toggle input:checked{background:var(--gold)}
+  .toggle input:checked::after{left:19px}
+  .toggle input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+  details.chap summary .p .side{color:#7d776b}
+  body.hide-side details.chap summary .p .side{display:none}
 
   /* checklist */
   .listhead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
@@ -135,6 +146,7 @@
     <div class="listhead">
       <div><h2 class="sec">Your checklist</h2>
         <p class="sub" style="margin:0">One chapter per boss. Tick goals as you finish them, and tick the boss once it's dead. Progress is saved in this browser, so each friend keeps their own.</p></div>
+      <label class="toggle"><input type="checkbox" id="showside" checked> Show base &amp; farming goals</label>
       <button type="button" class="btn reset" id="reset">Reset progress</button>
     </div>
     <div class="chapters" id="chapters"></div>
@@ -154,9 +166,20 @@ const BIOMES = window.GUIDE_BIOMES;
 const B = Object.fromEntries(BIOMES.map(b => [b.id, b]));
 
 /* One chapter per boss. A goal is [id, text, item names for icons, note?]; ids are what we save,
-   so never rename them. `opt` marks optional goals. */
+   so never rename them. `base` and `farm` are optional side goals: they never block a chapter. */
 const CHAPTERS = [
- { id:'meadows', title:'Survive the first nights',
+ { id:'meadows',
+   base:[
+    ['mb-bench','Add a Chopping block and Tanning rack to the Workbench',[], 'Each extension raises the Workbench level.'],
+    ['mb-store','Build Chests and a Cooking station',[]],
+    ['mb-hall','Build a proper hall with walls, a door and a smoke vent',[], 'Fires indoors need a gap in the roof or the smoke hurts you.'],
+    ['mb-comfort','Put a bench or chair by the fire for more comfort',[]],
+   ],
+   farm:[
+    ['mf-boar','Tame two boars and start a boar pen',['Raspberries','Mushroom','Boar meat']],
+    ['mf-bee','Build a Beehive from a Queen bee',['Queen bee','Honey'], 'Smash a wild bee nest in an old Meadows house to get one.'],
+   ],
+   title:'Survive the first nights',
    intro:`You wake on the Sacrificial Stones with nothing but your hands. Odin has sent you to clear his enemies from the tenth world, but first you need a roof, a fire and something in your belly. The Meadows are gentle: start small and learn the basics.`,
    set:['Leather Armor','Light and cheap: deer hides and leather scraps from boars.'], alts:['Rag Armor'],
    goals:[
@@ -167,7 +190,20 @@ const CHAPTERS = [
     ['m-food','Eat three different foods at all times',['Cooked boar meat','Raspberries','Mushroom'], 'Food is your health and stamina. There are no levels.'],
     ['m-trophy','Hunt 2 Deer trophies and find Eikthyr\'s altar',['Deer trophy'], 'Glowing Vegvisir stones mark the altar on your map.'],
    ]},
- { id:'blackforest', title:'Bronze up and face The Elder',
+ { id:'blackforest',
+   base:[
+    ['bb-forge','Add Forge extensions to raise its level',[]],
+    ['bb-bench','Add an Adze to the Workbench',[]],
+    ['bb-cauldron','Build a Cauldron for soups and jams',[]],
+    ['bb-hub','Set up a portal hub at home',['Surtling core'], 'One labelled portal per destination keeps travel simple.'],
+    ['bb-core','Rebuild with Core wood beams and log walls',['Core wood']],
+   ],
+   farm:[
+    ['bf-carrot','Craft a Cultivator and plant carrots',['Cultivator','Carrot seeds'], 'See the Farming guide for how planting works.'],
+    ['bf-seedc','Plant Seed carrots to multiply your seeds',['Carrot'], 'One planted carrot gives back 3 seeds.'],
+    ['bf-breed','Breed your boars up to the pen limit',['Leather scraps','Boar meat']],
+   ],
+   title:'Bronze up and face The Elder',
    intro:`Eikthyr is down and his antlers are yours. Hang his head at the Sacrificial Stones to claim his power, then shape the Hard antler into a pickaxe: the copper and tin under the Black Forest are finally within reach. This chapter is all about Bronze.`,
    set:['Bronze Armor','Tanky melee armor; the first real upgrade.'], alts:['Troll Set','Bear Set'],
    goals:[
@@ -181,20 +217,41 @@ const CHAPTERS = [
     ['b-food','Cook Queens jam, Carrot soup or Deer stew',['Queens jam','Carrot soup','Deer stew']],
     ['b-seeds','Collect 3 Ancient seeds from Greydwarf nests',['Ancient seed']],
    ]},
- { id:'swamp', title:'Iron from the Swamp',
+ { id:'swamp',
+   base:[
+    ['sb-stone','Build a Stonecutter: stone walls, floors and arches',['Stone']],
+    ['sb-ferm','Set up a Mead ketill and a Fermenter',[]],
+    ['sb-forge','Raise the Forge for Iron upgrades',[]],
+    ['sb-gate','Add Iron gates and a Dragon bed',['Iron']],
+   ],
+   farm:[
+    ['s-farm','Add turnips to your farm',['Turnip seeds','Turnip'], 'Turnip seeds come from flowers in the Swamp.'],
+    ['sf-fence','Fence or wall in your fields against raids',[]],
+   ],
+   title:'Iron from the Swamp',
    intro:`The Elder has fallen, and his roots gave up the Swamp key. It opens the Sunken Crypts, where the old dead guard piles of muddy scrap iron. The Swamp is cruel: poison blobs, Draugr in the fog and leeches in the water. Go in prepared, and come out in Iron.`,
    set:['Iron Armor','Heavy but strong. Upgrade it at the Forge before the Mountains.'], alts:['Root Set'],
    goals:[
     ['s-power','Hang The Elder\'s trophy at the Sacrificial Stones',['The Elder trophy']],
     ['s-boat','Build a Karve or Cart to haul metal home',[], 'Metal can\'t go through portals, so sail it or cart it.'],
     ['s-crypt','Open a Sunken Crypt with the Swamp key and collect Scrap iron',['Swamp key','Scrap iron']],
-    ['s-farm','Craft a Cultivator and start a carrot and turnip farm',['Cultivator','Carrot seeds','Turnip seeds'], 'See the Farming guide for how planting works.'],
     ['s-armor','Craft the Iron armor set',['Iron helmet','Iron scale mail','Iron greaves']],
     ['s-weap','Craft an Iron mace and a Banded shield',['Iron mace','Banded shield'], 'Blunt damage is what Bonemass is weak to.'],
     ['s-mead','Brew Poison resistance mead',['Poison resistance mead'], 'Needs a Mead ketill and a Fermenter.'],
     ['s-bones','Collect 10 Withered bones',['Withered bone']],
    ]},
- { id:'mountains', title:'Silver and the frozen peaks',
+ { id:'mountains',
+   base:[
+    ['mob-forge','Bring the Forge to max level',[]],
+    ['mob-glass','Add Crystal windows from the Stonecutter',['Crystal']],
+    ['mob-comfort','Raise comfort with rugs, banners, a table and chairs',['Wolf pelt']],
+    ['mob-trophy','Hang trophies on Item stands',[]],
+   ],
+   farm:[
+    ['mof-onion','Plant onions',['Onion seeds','Onion'], 'Seeds are in abandoned Mountain cabins and towers.'],
+    ['mof-wolf','Tame wolves as base guards',['Deer meat','Raw fish'], 'Tame wolves on "stay" chase raiders away.'],
+   ],
+   title:'Silver and the frozen peaks',
    intro:`Bonemass melts back into the bog and leaves you the Wishbone. Wear it and it pings when buried silver is near. That silver is in the Mountains, where the cold bites through anything but fur and wolves hunt in packs at night. Wolf armor is what keeps you alive up there.`,
    set:['Wolf Armor','Built-in frost resistance: no more freezing.'], alts:['Fenris Set'],
    goals:[
@@ -206,7 +263,18 @@ const CHAPTERS = [
     ['mo-food','Cook Onion soup and Wolf skewers',['Onion soup','Wolf skewer']],
     ['mo-eggs','Carry 3 Dragon eggs to Moder\'s altar',['Dragon egg'], 'Eggs can\'t go through portals. Walk or sail them.'],
    ]},
- { id:'plains', title:'Black metal on the Plains',
+ { id:'plains',
+   base:[
+    ['pb-blast','Build a Blast furnace for Black metal',['Black metal']],
+    ['pb-oven','Build a Stone oven for bread and pies',['Bread']],
+    ['pb-outpost','Set up a Plains outpost with a portal home',[]],
+   ],
+   farm:[
+    ['pf-field','Fence in a barley and flax field in the Plains',['Barley','Flax'], 'Deathsquitos and Fulings raid open fields.'],
+    ['p-lox','Tame a Lox and ride it',['Lox saddle'], 'See the Farming guide.'],
+    ['pf-loxpen','Breed lox for meat and pelts',['Lox meat','Lox pelt']],
+   ],
+   title:'Black metal on the Plains',
    intro:`Moder crashes down and drops her Dragon tears. They build the Artisan table, and with it the Spinning wheel and Windmill that turn the Plains' flax and barley into linen and bread. The Plains are beautiful and deadly: Deathsquitos dive at you and Fulings guard Black metal in their camps.`,
    set:['Padded Armor','The best all-rounder before magic arrives.'], alts:['Lox Fur Set','Vilebone Set'],
    goals:[
@@ -217,10 +285,18 @@ const CHAPTERS = [
     ['p-armor','Craft the Padded armor set',['Padded helmet','Padded cuirass','Padded greaves']],
     ['p-weap','Craft a Porcupine or Black metal sword, and Needle arrows',['Porcupine','Black metal sword','Needle arrow']],
     ['p-food','Bake Bread and Lox meat pie',['Bread','Lox meat pie']],
-    ['p-lox','Tame a Lox and ride it',['Lox saddle'], 'See the Farming guide.', true],
     ['p-totems','Collect 5 Fuling totems',['Fuling totem']],
    ]},
- { id:'mistlands', title:'Light in the mist',
+ { id:'mistlands',
+   base:[
+    ['mib-eitr','Build an Eitr refinery and a Sap extractor',['Sap','Refined eitr']],
+    ['mib-marble','Build with Black marble and Yggdrasil wood',['Black marble','Yggdrasil wood']],
+   ],
+   farm:[
+    ['mif-shroom','Plant Magecaps and Jotun puffs in the Mistlands',['Magecap','Jotun puffs'], 'They only grow there, and only under open sky.'],
+    ['mif-hen','Buy 2 Eggs from Haldor and start a chicken coop',['Egg','Chicken meat'], 'Hatch them by a fire under a roof.'],
+   ],
+   title:'Light in the mist',
    intro:`Yagluth is ash, and his Torn spirit powers the Wisp fountain. Make a Wisplight before you go: it pushes back the mist so you can see. The Mistlands hold the Dvergr, giant bones, Seekers in their hives and the first true magic, Eitr. Somewhere below lies the way to The Queen.`,
    set:['Carapace Armor','Melee. Eitr-weave if you\'d rather cast spells.'], alts:['Eitr-weave Set'],
    goals:[
@@ -232,19 +308,35 @@ const CHAPTERS = [
     ['mi-food','Cook Misthare supreme and Mushroom omelette',['Misthare supreme','Mushroom omelette']],
     ['mi-seal','Find Sealbreaker fragments in Infested mines and make the Sealbreaker',['Sealbreaker fragment']],
    ]},
- { id:'ashlands', title:'Into the fire',
+ { id:'ashlands',
+   base:[
+    ['a-camp','Build a Grausten forward base with a portal home',['Grausten'], 'A Shield generator keeps the falling rocks off it.'],
+    ['ab-shield','Power a Shield generator',[]],
+    ['ab-stations','Build the Ashlands crafting stations',[]],
+   ],
+   farm:[
+    ['a-askvin','Tame an Asksvin and ride it',['Asksvin saddle'], 'See the Farming guide.'],
+    ['af-vine','Grow vineberries along a wall',['Vineberry seeds','Vineberry cluster'], 'Plant them about 1 m from a flat wall.'],
+   ],
+   title:'Into the fire',
    intro:`The Queen is slain, and her Majestic carapace unlocks the Artisan press. Now turn your ship south. The sea itself boils near the Ashlands, the land burns, and the Charred Fortresses hold Flametal and the bell fragments that call Fader. Go with fire resistance and friends.`,
    set:['Flametal Armor','Melee. Ask for archers, Embla for mages.'], alts:['Ask Set','Embla Set'],
    goals:[
     ['a-power','Hang The Queen\'s trophy at the Sacrificial Stones',['The Queen trophy']],
     ['a-wine','Brew Fire resistance barley wine',['Fire resistance barley wine']],
-    ['a-camp','Build a forward base on the Ashlands shore',[], 'A Shield generator keeps the falling rocks off it.'],
     ['a-flametal','Take a Charred Fortress and smelt Flametal',['Flametal ore','Flametal']],
     ['a-armor','Craft the Flametal armor set (or Ask or Embla)',['Flametal helmet','Flametal breastplate','Flametal greaves']],
-    ['a-askvin','Tame an Asksvin and ride it',['Asksvin saddle'], 'See the Farming guide.', true],
     ['a-bells','Collect 9 Bell fragments and forge 3 Bells',['Bell fragment']],
    ]},
- { id:'deepnorth', title:'The final frost',
+ { id:'deepnorth',
+   base:[
+    ['db-timber','Build with Timberwood',['Timberwood']],
+    ['db-stations','Build the Deep North crafting stations',[]],
+   ],
+   farm:[
+    ['df-moose','Try taming a Moose',[], 'The wiki lists it as tameable but not its food yet.'],
+   ],
+   title:'The final frost',
    intro:`Fader falls, and only the far north is left. The Deep North is new in 1.0: endless snow, Jotun raids and Nord gear forged from Bloodgold. At the end of it waits Kall Fimbulbringer.`,
    set:null,
    goals:[
@@ -285,7 +377,8 @@ function bossHTML(c){
     <span class="gt">⚔ Defeated ${esc(b.boss)}</span></label>`;
 }
 const chapterDone = c => !!done[bossId(c)];
-const required = c => c.goals.filter(g => !g[4]);
+const required = c => c.goals;
+const sideGoals = c => [...(c.base||[]), ...(c.farm||[])];
 
 /* ---------- render ---------- */
 function render(){
@@ -295,8 +388,9 @@ function render(){
   const n = all.filter(id => done[id]).length;
   const bosses = CHAPTERS.filter(chapterDone).length;
 
+  const sideAll = CHAPTERS.flatMap(c => sideGoals(c).map(g => g[0])), sideN = sideAll.filter(id => done[id]).length;
   document.getElementById('stats').innerHTML =
-    `<span><b>${cur ? curIdx + 1 : 8}</b>of 8 chapters</span><span><b>${bosses}</b>of 8 bosses</span><span><b>${n}</b>of ${all.length} goals</span>`;
+    `<span><b>${cur ? curIdx + 1 : 8}</b>of 8 chapters</span><span><b>${bosses}</b>of 8 bosses</span><span><b>${n}</b>of ${all.length} goals</span><span class="sidebox"><b>${sideN}</b>of ${sideAll.length} base &amp; farm goals</span>`;
   document.getElementById('bar').style.width = (n / all.length * 100).toFixed(1) + '%';
 
   document.getElementById('track').innerHTML = CHAPTERS.map((c, i) => {
@@ -311,14 +405,16 @@ function render(){
   const list = document.getElementById('chapters');
   if (!list.children.length) list.innerHTML = CHAPTERS.map((c, i) =>
     `<details class="chap" id="ch-${c.id}" data-id="${c.id}"${i===curIdx?' open':''}><summary></summary>
-      <div class="body">${c.goals.map(g => goalHTML(c, g)).join('')}${bossHTML(c)}</div></details>`).join('');
+      <div class="body">${c.goals.map(g => goalHTML(c, g)).join('')}${bossHTML(c)}<div class="sidebox">${
+        c.base?.length ? `<div class="sideh">Base <span>· optional</span></div>${c.base.map(g => goalHTML(c, g)).join('')}` : ''}${
+        c.farm?.length ? `<div class="sideh">Farming <span>· optional</span></div>${c.farm.map(g => goalHTML(c, g)).join('')}` : ''}</div></div></details>`).join('');
   CHAPTERS.forEach((c, i) => {
     const d = document.getElementById('ch-' + c.id), b = B[c.id], req = required(c), got = req.filter(g => done[g[0]]).length;
     d.classList.toggle('done', chapterDone(c)); d.classList.toggle('cur', i === curIdx);
     const tag = chapterDone(c) ? '<span class="tag ok">Done</span>' : i === curIdx ? '<span class="tag">You are here</span>' : '';
     d.querySelector('summary').innerHTML = `<span class="n" style="background:${b.sky[1]}">${i+1}</span>
       <h3>${esc(b.name)}<span>· ${esc(b.boss)}</span>${tag}</h3>
-      <span class="p"><span class="mini"><i style="width:${req.length ? got/req.length*100 : 0}%"></i></span>${got}/${req.length}</span>`;
+      <span class="p"><span class="side">${sideGoals(c).filter(g => done[g[0]]).length}/${sideGoals(c).length} side</span><span class="mini"><i style="width:${req.length ? got/req.length*100 : 0}%"></i></span>${got}/${req.length}</span>`;
   });
   // the same goal can show twice (next panel + checklist): keep every copy in step
   document.querySelectorAll('input[data-id]').forEach(cb => { cb.checked = !!done[cb.dataset.id]; cb.closest('.goal').classList.toggle('done', cb.checked); });
@@ -326,14 +422,22 @@ function render(){
 
 function nextHTML(c, i){
   const b = B[c.id], m = findMob(b.boss);
-  const todo = c.goals.filter(g => !done[g[0]] && !g[4]);
-  const optTodo = c.goals.filter(g => !done[g[0]] && g[4]);
+  const todo = c.goals.filter(g => !done[g[0]]);
   const show = todo.slice(0, 4);
   const goalsBlock = todo.length
     ? `<h3>Your next goals</h3>${show.map(g => goalHTML(c, g)).join('')}
        ${todo.length > show.length ? `<div class="more">+ ${todo.length - show.length} more in this chapter. <a href="#ch-${c.id}" data-open="${c.id}">See all</a></div>` : ''}`
-    : `<h3>You're ready</h3><p style="margin:0 0 8px;color:#d9d2c3">Every goal in this chapter is done. Gather your friends, eat your best three foods and go fight <b>${esc(b.boss)}</b>.</p>
-       ${optTodo.map(g => goalHTML(c, g)).join('')}`;
+    : `<h3>You're ready</h3><p style="margin:0 0 8px;color:#d9d2c3">Every goal in this chapter is done. Gather your friends, eat your best three foods and go fight <b>${esc(b.boss)}</b>.</p>`;
+  // side quests: what's left of this chapter's base and farm goals, plus anything skipped in earlier chapters
+  const left = list => (list||[]).filter(g => !done[g[0]]);
+  const earlier = CHAPTERS.slice(0, i).reduce((a, x) => a + left(x.base).length + left(x.farm).length, 0);
+  const sb = left(c.base).slice(0, 3), sf = left(c.farm).slice(0, 3);
+  const sideCard = (c.base || c.farm) ? `<div class="card sidecard"><h3>Side quests: base &amp; farm</h3>${
+      sb.length ? `<div class="sideh" style="margin-top:0">Base</div>${sb.map(g => goalHTML(c, g)).join('')}` : ''}${
+      sf.length ? `<div class="sideh">Farming</div>${sf.map(g => goalHTML(c, g)).join('')}` : ''}${
+      !sb.length && !sf.length ? `<p class="note" style="margin:0">Your base and farm are up to date for this chapter.</p>` : ''}
+      ${earlier ? `<p class="note">${earlier} side goal${earlier>1?'s':''} left in earlier chapters. <a href="#checklist">See the checklist</a></p>` : ''}
+      <p class="note" style="margin-bottom:0"><a href="farming.html">Farming guide</a> · <a href="guide.html#base">Base guide</a></p></div>` : '';
   const set = c.set && setInfo(c.set[0]);
   const aim = set ? `<div class="card"><h3>Aim for this set</h3><div class="aim">
       <div class="look">${set.look ? `<img src="${esc(set.look)}" alt="${esc(set.name)}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="gl">${esc(set.name[0])}</span>`}</div>
@@ -352,7 +456,7 @@ function nextHTML(c, i){
       <p>${esc(c.intro)}</p>${goalsBlock}
       <div class="links"><a class="btn primary" href="guide.html#${c.id}">${esc(b.name)} guide</a><a class="btn" href="gear.html#${c.id}">Gear for this stage</a>${
         c.goals.some(g => /farm|Lox|Asksvin/i.test(g[1])) ? '<a class="btn" href="farming.html">Farming guide</a>' : ''}</div></div>
-    <div class="side">${aim}${bossCard}</div>`;
+    <div class="side">${aim}${bossCard}${sideCard}</div>`;
 }
 function finishedHTML(){
   return `<div class="story" style="grid-column:1/-1"><div class="ch">Saga complete</div><h2>Odin is pleased</h2>
@@ -373,6 +477,14 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-open]'); if (!a) return;
   const d = document.getElementById('ch-' + a.dataset.open); if (d) d.open = true;
+});
+const showSide = document.getElementById('showside');
+showSide.checked = localStorage.getItem('vg-journey-side') !== 'off';
+document.body.classList.toggle('hide-side', !showSide.checked);
+showSide.addEventListener('change', e => {
+  e.stopPropagation();
+  document.body.classList.toggle('hide-side', !showSide.checked);
+  try { localStorage.setItem('vg-journey-side', showSide.checked ? 'on' : 'off'); } catch {}
 });
 const resetBtn = document.getElementById('reset'); let armed = null;
 resetBtn.onclick = () => {
