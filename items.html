@@ -97,7 +97,7 @@ function showItem(i){
   const food = isFood ? FOODK.filter(k => st[k]).map(k => [cap(k), k==='duration' && /^\d+$/.test(st[k]) ? `${st[k]} s (${Math.round(st[k]/60)} min)` : st[k]]) : [];
   const ATTACK = {stamina:'Stamina per attack', eitr:'Eitr per attack'};
   const other = Object.keys(st).filter(k => !DMG.includes(k) && !['buy','sell'].includes(k) && !(isFood && FOODK.includes(k)))
-    .map(k => [LABEL[k] || (!isFood && ATTACK[k]) || cap(k), st[k]]);
+    .map(k => [LABEL[k] || (!isFood && ATTACK[k]) || cap(k), String(st[k]).replace(/\s*\*\s*/g,' · ')]);
   const facts = [
     ['Type', esc(i.type || g)],
     i.src?.length && ['Made at / from', i.src.map(linkName).join(', ')],

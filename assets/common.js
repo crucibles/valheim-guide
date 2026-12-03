@@ -72,7 +72,7 @@ function mobRow(m){
 /* ---------- header ---------- */
 function mountHeader({current, sub=''}){
   const h = document.getElementById('site');
-  const L = [['index.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['index.html#gallery','Gallery','gallery'],['index.html#play','Play with us','play']];
+  const L = [['index.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['gear.html','Gear','gear'],['index.html#gallery','Gallery','gallery'],['index.html#play','Play with us','play']];
   h.innerHTML = `<div class="wrap bar1">
       <a class="brand" href="index.html">ᚠ Valheim Guide</a>
       <nav class="mainlinks" aria-label="Site">${L.map(([href,t,k]) => `<a href="${href}"${k===current?' class="cur" aria-current="page"':''}>${t}</a>`).join('')}</nav>

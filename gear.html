@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear progression · Valheim Guide</title>
+<meta name="description" content="Valheim gear progression biome by biome: suggested armor sets and what they look like, weapons, shields, tools, food and meads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://static.wikia.nocookie.net">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* armor-by-biome chart */
+  .chart{position:relative;margin:8px 0 6px}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart .tip{position:absolute;pointer-events:none;background:#0f1114;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;white-space:nowrap;transform:translate(-50%,-100%)}
+  .chart .tip b{display:block;color:var(--text);font-size:14px}
+  .chart .tip span{color:var(--muted)}
+
+  /* tier sections */
+  section.tier{margin:0 0 64px}
+  .tierhead{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .tierhead .n{font-family:Cinzel,serif;font-weight:800;font-size:15px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#15120c;flex:none}
+  .tierhead h2{font-size:clamp(26px,3.5vw,34px)}
+  .tierhead p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+  .tierhead a{margin-left:auto;font-size:14px;white-space:nowrap}
+
+  .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-bottom:14px}
+  .set{display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+  .set.main{border-color:rgba(215,166,74,.55);background:linear-gradient(180deg,rgba(215,166,74,.07),var(--panel))}
+  .look{width:130px;height:190px;flex:none;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#2b3038,#121418 75%);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+  .look img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+  .look .gl{font-family:Cinzel,serif;color:#5c584f;font-weight:800;font-size:30px}
+  .set .sb{min-width:0;flex:1}
+  .set .role{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .set h3{font-size:20px;color:var(--gold2);margin:2px 0 8px;font-family:Cinzel,serif;letter-spacing:.02em;text-transform:none}
+  .set h3 a{color:inherit;text-decoration:none}
+  .set .total{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-bottom:8px}
+  .set .total span{white-space:nowrap}
+  .set .total b{color:var(--text);font-size:18px;font-weight:600;margin-right:3px}
+  .pieces{display:flex;flex-direction:column;gap:5px}
+  .piece{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);font-size:14px}
+  .piece:hover{color:var(--gold2)}
+  .piece .ic{width:30px;height:30px;border-radius:7px}
+  .piece small{margin-left:auto;color:var(--muted)}
+  .set .eff{margin-top:9px;font-size:13.5px;color:#cfc8b8}
+  .set .eff b{color:var(--gold2);font-weight:600}
+  @media(max-width:460px){.set{flex-direction:column}.look{width:100%;height:220px}}
+
+  .kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .kit .card h3{margin-bottom:8px}
+  .kl{display:flex;flex-direction:column;gap:4px}
+  .ki{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);padding:4px 6px;margin:0 -6px;border-radius:8px}
+  .ki:hover{background:var(--panel2)}
+  .ki .ic{width:36px;height:36px}
+  .ki b{font-weight:600;font-size:14.5px;display:block;line-height:1.25}
+  .ki small{color:var(--muted);font-size:12.5px}
+  details.more{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 18px}
+  details.more summary{cursor:pointer;color:var(--muted);font-size:14px}
+  details.more summary:hover{color:var(--text)}
+  details.more .tiles{margin:12px 0 4px}
+  .soon{background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);padding:18px 20px;color:var(--muted)}
+  .soon b{color:var(--text)}
+</style>
+</head>
+<body>
+<header class="site" id="site"></header>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap">
+  <p><b>Fan-made guide.</b> Not affiliated with Iron Gate AB or Coffee Stain Publishing. Gear data, icons and set pictures come from the <a href="https://valheim.fandom.com">Valheim Fandom wiki</a> (text under CC BY-SA); game art © Iron Gate Studio. Suggestions are ours; play however you like. <span id="built"></span></p>
+</div></footer>
+<a class="top" href="#" aria-label="Back to top">↑</a>
+
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+const {VD, esc, norm, BIOMES, BIOME_COLOR, findItem, itemUrl, icon, itemGroup} = VG;
+const BIOME_IDS = {Meadows:'meadows','Black Forest':'blackforest',Swamp:'swamp',Mountains:'mountains',Plains:'plains',Mistlands:'mistlands',Ashlands:'ashlands','Deep North':'deepnorth'};
+
+/* Our suggestions per biome. Names are wiki names; anything the wiki lacks is skipped,
+   and a category with too few picks is topped up from what the tier can craft. */
+const TIERS = [
+ { biome:'Meadows', goal:'Survive the first nights, then take down Eikthyr.',
+   sets:[['Leather Armor','Start here'],['Rag Armor','First night']],
+   weapons:['Flint spear','Crude bow','Club','Flint knife','Wood arrow','Flint arrow'], shields:['Wood shield','Wood tower shield'],
+   tools:['Flint axe','Antler pickaxe','Hammer','Hoe'], food:['Cooked boar meat','Cooked deer meat','Grilled neck tail','Raspberries','Honey'], meads:[] },
+ { biome:'Black Forest', goal:'Bronze up, find Surtling Cores for portals, beat The Elder.',
+   sets:[['Bronze Armor','Melee'],['Troll Set','Stealth & bow'],['Bear Set','Alternative']],
+   weapons:['Bronze mace','Bronze sword','Bronze atgeir','Bronze spear','Finewood bow','Fire arrow'], shields:['Bronze buckler'],
+   tools:['Bronze axe','Bronze pickaxe','Cultivator'], food:['Queens jam','Carrot soup','Deer stew','Boar jerky'], meads:['Minor healing mead','Minor stamina mead','Poison resistance mead'] },
+ { biome:'Swamp', goal:'Raid Sunken Crypts for iron. Drink poison resistance before Bonemass.',
+   sets:[['Iron Armor','Melee'],['Root Set','Archery']],
+   weapons:['Iron mace','Iron sword','Battleaxe','Iron atgeir','Huntsman bow','Poison arrow'], shields:['Banded shield','Iron tower shield'],
+   tools:['Iron pickaxe','Iron axe'], food:['Turnip stew','Sausages','Black soup','Serpent stew','Muckshake'], meads:['Medium healing mead','Poison resistance mead'] },
+ { biome:'Mountains', goal:'Wolf armor keeps you warm. Frost resistance for Moder.',
+   sets:[['Wolf Armor','Main set'],['Fenris Set','Unarmed & speed']],
+   weapons:['Frostner','Silver sword','Fang spear','Draugr fang','Obsidian arrow','Frost arrow'], shields:['Silver shield','Serpent scale shield'],
+   tools:[], food:['Onion soup','Wolf skewer','Wolf jerky','Eyescream'], meads:['Frost resistance mead'] },
+ { biome:'Plains', goal:'Black metal from Fuling camps; Padded armor and needles vs. Deathsquitos.',
+   sets:[['Padded Armor','Main set'],['Vilebone Set','Alternative'],['Lox Fur Set','Alternative']],
+   weapons:['Black metal sword','Black metal axe','Black metal atgeir','Porcupine','Black metal knife','Needle arrow'], shields:['Black metal shield','Black Metal Tower Shield'],
+   tools:[], food:['Bread','Lox meat pie','Fish wraps','Blood pudding'], meads:['Tasty mead','Medium healing mead'] },
+ { biome:'Mistlands', goal:'Carapace for melee or Eitr-weave for magic. Bring a Wisplight.',
+   sets:[['Carapace Armor','Melee'],['Eitr-weave Set','Magic']],
+   weapons:['Mistwalker','Krom','Spinesnap','Arbalest','Staff of embers','Staff of frost','Dead raiser'], shields:['Carapace buckler','Carapace shield'],
+   tools:['Black Metal Pickaxe'], food:['Misthare supreme','Mushroom omelette','Seeker aspic','Yggdrasil porridge','Salad'], meads:['Major healing mead','Minor eitr mead','Lightfoot mead'] },
+ { biome:'Ashlands', goal:'Flametal, Ask or Embla, depending on how you fight. Fire resistance is a must.',
+   sets:[['Flametal Armor','Melee'],['Ask Set','Ranged'],['Embla Set','Magic']],
+   weapons:[], shields:[], tools:[], food:[], meads:['Fire resistance barley wine'] },
+ { biome:'Deep North', goal:'The final biome. Nord gear from Bloodgold.', soon:true }
+];
+
+/* ---------- tier of every craftable item ----------
+   Raw materials get the biome they come from (seed list or the creatures that drop them);
+   anything crafted takes the latest tier among its ingredients. */
+const SEED = [
+ ['Wood','Stone','Flint','Resin','Raspberries','Mushroom','Dandelion','Honey','Queen bee','Feathers','Leather scraps','Deer hide'],
+ ['Copper','Tin','Copper ore','Tin ore','Core wood','Fine wood','Blueberries','Thistle','Carrot','Carrot seeds','Ancient seed','Surtling core','Coal','Bronze','Troll hide','Bone fragments','Greydwarf eye'],
+ ['Scrap iron','Iron','Ancient bark','Guck','Chain','Turnip','Turnip seeds','Bloodbag','Entrails','Ooze','Withered bone','Root','Iron nails'],
+ ['Silver ore','Silver','Obsidian','Crystal','Onion','Onion seeds','Dragon egg','Freeze gland','Wolf pelt','Wolf fang','Fenris hair','Red jute'],
+ ['Black metal scrap','Black metal','Barley','Barley flour','Flax','Linen thread','Cloudberries','Needle','Lox pelt','Tar'],
+ ['Black marble','Yggdrasil wood','Sap','Soft tissue','Black core','Refined eitr','Carapace','Mandible','Scale hide','Magecap','Jotun puffs','Royal jelly','Blue jute','Bilebag'],
+ ['Flametal ore','Flametal','Grausten','Ashwood','Sulfur stone','Proustite powder','Charred bone','Molten core','Celestial feather','Morgen sinew','Asksvin hide','Fiddlehead','Vineberry cluster','Smoke puff','Charcoal resin'],
+ ['Bloodgold','Timberwood']
+];
+const TIER = new Map();
+SEED.forEach((names,t) => names.forEach(n => { const it = findItem(n); if (it) TIER.set(it.id, t); }));
+const BI = Object.fromEntries(TIERS.map((t,i) => [t.biome, i]));
+VD.mobs.forEach(m => { const t = Math.min(...(m.biomes||[]).map(b => BI[b] ?? 99)); if (t > 7) return;
+  (m.drops||[]).forEach(d => { const it = findItem(d.item); if (it && !TIER.has(it.id) && !/coin|trophy/i.test(it.name)) TIER.set(it.id, t); }); });
+for (let pass = 0; pass < 8; pass++) VD.items.forEach(i => {
+  const ts = (i.mats||[]).map(([n]) => { const it = findItem(n); return it ? TIER.get(it.id) : undefined; }).filter(x => x !== undefined);
+  if (ts.length) TIER.set(i.id, Math.max(TIER.get(i.id) ?? 0, ...ts));
+});
+const tierOf = i => TIER.get(i.id);
+
+/* ---------- helpers ---------- */
+const DMG = ['slash','pierce','blunt','fire','frost','lightning','poison','spirit'];
+function keyStat(i){
+  const s = i.stats || {}, g = itemGroup(i);
+  if (g === 'Food') return [s.health && `${s.health} health`, s.stamina && `${s.stamina} stamina`, s.eitr && `${s.eitr} eitr`].filter(Boolean).join(' · ');
+  if (g === 'Meads') return i.desc ? i.desc.slice(0, 60) + (i.desc.length > 60 ? '…' : '') : '';
+  if (s['block armor'] && /shield/i.test(i.type)) return `Block ${s['block armor']}`;
+  const d = DMG.filter(k => parseFloat(s[k]) > 0).sort((a,b) => parseFloat(s[b]) - parseFloat(s[a])).map(k => `${s[k]} ${k}`);
+  if (d.length) return d.slice(0,2).join(' · ');
+  if (s.armor) return `Armor ${s.armor}`;
+  return i.type || '';
+}
+const kiRow = i => `<a class="ki" href="${itemUrl(i)}">${icon(i,36)}<div><b>${esc(i.name)}</b><small>${esc(keyStat(i))}</small></div></a>`;
+const isShield = i => /shield/i.test(i.type);
+const isTool = i => /^(tool|pickaxe)$/i.test(i.type) || /^(axe 1h)$/i.test(i.type) && /axe$/i.test(i.name) && !/battle/i.test(i.name);
+const CATS = {
+  weapons: i => itemGroup(i) === 'Weapons' || itemGroup(i) === 'Ammo',
+  shields: i => isShield(i), tools: i => itemGroup(i) === 'Tools', food: i => itemGroup(i) === 'Food', meads: i => itemGroup(i) === 'Meads' && !/base/i.test(i.type)
+};
+const crafted = i => (i.mats||[]).length > 0;
+function pick(names, cat, t, min){
+  const got = (names||[]).map(findItem).filter(Boolean);
+  if (got.length >= min) return got;
+  const n = v => parseFloat(v) || 0;
+  const score = i => { const s = i.stats || {}; return cat === 'food' ? n(s.health) + n(s.stamina) + n(s.eitr)
+    : cat === 'shields' ? n(s['block armor']) : DMG.reduce((a,k) => a + n(s[k]), 0); };
+  const extra = VD.items.filter(i => crafted(i) && tierOf(i) === t && CATS[cat](i) && !got.includes(i)).sort((a,b) => score(b) - score(a));
+  return [...got, ...extra].slice(0, Math.max(min, got.length + Math.min(extra.length, 6)));
+}
+function setInfo(name){
+  const st = (VD.sets||[]).find(s => norm(s.name) === norm(name));
+  if (!st) return null;
+  const pieces = st.pieces.map(findItem).filter(Boolean);
+  const armor = pieces.reduce((a,p) => a + (parseFloat(p.stats?.armor) || 0), 0);
+  const speed = pieces.reduce((a,p) => a + (parseFloat(p.stats?.['movement speed']) || 0), 0);
+  const eff = pieces.map(p => p.stats?.['set effect']).find(Boolean);
+  const notes = [...new Set(pieces.map(p => p.stats?.effect).filter(Boolean))];
+  return { ...st, pieces, armor, speed, eff, notes };
+}
+
+/* ---------- page ---------- */
+VG.mountHeader({current:'gear', sub:`<nav class="pills" id="nav" aria-label="Biomes">${TIERS.map((t,i) =>
+  `<a href="#${BIOME_IDS[t.biome]}"><i style="background:${BIOME_COLOR[t.biome]}"></i>${i+1}. ${esc(t.biome)}</a>`).join('')}</nav>`});
+VG.initSearch();
+document.getElementById('built').textContent = `Data refreshed ${VD.built}.`;
+
+const main = document.getElementById('main');
+const mainSets = TIERS.map(t => (t.sets||[]).map(([n]) => setInfo(n)).find(Boolean) || null);
+main.innerHTML = `
+  <div class="dbhead"><h1>Gear progression</h1>
+    <p>What to wear and carry in each biome, and what it looks like. The highlighted set is our pick; the others suit a different play style. Armor values are for freshly crafted (quality 1) pieces; every upgrade at the station adds more.</p></div>
+  <div class="card" style="margin-bottom:44px">
+    <h3>Armor by biome <span class="count">· total armor of the suggested set at quality 1</span></h3>
+    <div class="chart" id="chart"></div>
+  </div>
+  ${TIERS.map((t,i) => tierHTML(t,i)).join('')}`;
+drawChart();
+VG.trackSections(document.getElementById('nav'), document.querySelectorAll('section.tier'));
+
+function tierHTML(t, i){
+  const id = BIOME_IDS[t.biome], col = BIOME_COLOR[t.biome];
+  const head = `<div class="tierhead"><span class="n" style="background:${col}">${i+1}</span><div><h2>${esc(t.biome)}</h2><p>${esc(t.goal)}</p></div>
+    <a href="index.html#${id}">${esc(t.biome)} in the guide →</a></div>`;
+  if (t.soon) return `<section class="tier" id="${id}">${head}<div class="soon"><b>Not on the wiki yet.</b> The Deep North's Nord weapons (Bloodgold with Thunderblood or Frostfire Essence), its armor sets from Elaking, Moose, Krigen and Hexen drops, and the Cape of the Caller are new in 1.0 and the Valheim wiki hasn't documented them yet. See the <a href="index.html#deepnorth">Deep North section of the guide</a>; this page fills in when you re-run the data refresh after the wiki catches up.</div></section>`;
+  const sets = (t.sets||[]).map(([n, role], k) => { const s = setInfo(n); return s ? setHTML(s, role, k === 0) : ''; }).join('');
+  const block = (title, list) => list.length ? `<div class="card"><h3>${title}</h3><div class="kl">${list.map(kiRow).join('')}</div></div>` : '';
+  const shown = new Set();
+  const lists = [['Weapons & ammo', pick(t.weapons,'weapons',i,4)], ['Shields', pick(t.shields,'shields',i,1)], ['Tools', pick(t.tools,'tools',i,0)],
+                 ['Food', pick(t.food,'food',i,3)], ['Meads', pick(t.meads,'meads',i,0)]];
+  lists.forEach(([,l]) => l.forEach(x => shown.add(x)));
+  (t.sets||[]).forEach(([n]) => setInfo(n)?.pieces.forEach(p => shown.add(p)));
+  const rest = VD.items.filter(x => crafted(x) && tierOf(x) === i && !shown.has(x) && ['Weapons','Ammo','Armor & shields','Tools','Food','Meads','Trinkets'].includes(itemGroup(x)) && !/base/i.test(x.type))
+    .sort((a,b) => itemGroup(a).localeCompare(itemGroup(b)) || a.name.localeCompare(b.name));
+  return `<section class="tier" id="${id}">${head}
+    <div class="sets">${sets}</div>
+    <div class="kit">${lists.map(([h,l]) => block(h,l)).join('')}</div>
+    ${rest.length ? `<details class="more"><summary>Everything else you can craft at this stage (${rest.length})</summary><div class="tiles">${rest.map(x =>
+      `<a class="tile" href="${itemUrl(x)}">${icon(x,42)}<div><b>${esc(x.name)}</b><small>${esc(x.type || itemGroup(x))}</small></div></a>`).join('')}</div></details>` : ''}
+  </section>`;
+}
+function setHTML(s, role, main){
+  return `<div class="set${main?' main':''}">
+    <div class="look">${s.look ? `<img src="${esc(s.look)}" alt="${esc(s.name)}, full set" loading="lazy" referrerpolicy="no-referrer">` : `<span class="gl">${esc(s.name[0])}</span>`}</div>
+    <div class="sb"><div class="role">${main ? '★ Suggested · ' : ''}${esc(role)}</div>
+      <h3><a href="${VG.wikiUrl(s.name)}" target="_blank" rel="noopener">${esc(s.name)}</a></h3>
+      <div class="total"><span><b>${s.armor}</b>armor</span>${s.speed ? `<span><b>${s.speed}%</b>move speed</span>` : ''}<span><b>${s.pieces.length}</b>pieces</span></div>
+      <div class="pieces">${s.pieces.map(p => `<a class="piece" href="${itemUrl(p)}">${icon(p,30)}${esc(p.name)}<small>${esc(p.stats?.armor || '')}</small></a>`).join('')}</div>
+      ${s.eff ? `<div class="eff"><b>Set bonus:</b> ${esc(s.eff.replace(/\s*\*\s*/g,' · '))}</div>` : ''}
+      ${s.notes.length ? `<div class="eff">${s.notes.map(esc).join(' · ')}</div>` : ''}
+    </div></div>`;
+}
+
+/* single-series bar chart: one hue (validated #c4923a on the dark surface), hover tooltip per bar,
+   recessive grid, value labels only on the first and last bar; the set cards below are the table view */
+function drawChart(){
+  const el = document.getElementById('chart');
+  const data = TIERS.map((t,i) => ({ biome:t.biome, set: mainSets[i]?.name, v: mainSets[i]?.armor })).filter(d => d.v);
+  const W = 1000, H = 260, L = 40, B = 46, T = 14, R = 10;
+  const max = Math.ceil(Math.max(...data.map(d=>d.v)) / 20) * 20;
+  const x = i => L + i * (W - L - R) / data.length, bw = (W - L - R) / data.length;
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const ticks = []; for (let v = 0; v <= max; v += max/4) ticks.push(v);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total armor of the suggested set in each biome">
+    ${ticks.map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2f38" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" fill="#a39d90" font-size="12" text-anchor="end">${v}</text>`).join('')}
+    ${data.map((d,i) => { const bx = x(i) + bw*0.22, w = bw*0.56, top = y(d.v), h = y(0) - top;
+      return `<g class="bar" data-i="${i}">
+        <rect x="${x(i)}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>
+        <path d="M${bx},${y(0)} V${top+4} Q${bx},${top} ${bx+4},${top} H${bx+w-4} Q${bx+w},${top} ${bx+w},${top+4} V${y(0)} Z" fill="#c4923a"/>
+        ${i===0||i===data.length-1 ? `<text x="${bx+w/2}" y="${top-7}" fill="#e7e2d6" font-size="13" font-weight="600" text-anchor="middle">${d.v}</text>` : ''}
+        <text x="${bx+w/2}" y="${H-B+18}" fill="#e7e2d6" font-size="12.5" text-anchor="middle">${esc(d.biome)}</text>
+        <text x="${bx+w/2}" y="${H-B+34}" fill="#a39d90" font-size="11.5" text-anchor="middle">${esc(d.set)}</text></g>`; }).join('')}
+    <line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#a39d90" stroke-width="1"/>
+  </svg><div class="tip" id="tip"></div>`;
+  const tip = document.getElementById('tip'), svg = el.querySelector('svg');
+  svg.querySelectorAll('.bar').forEach(g => {
+    g.addEventListener('mouseenter', () => {
+      const d = data[+g.dataset.i], r = svg.getBoundingClientRect(), s = r.width / W, bx = x(+g.dataset.i) + bw/2;
+      tip.innerHTML = `<b>${d.v} armor</b><span>${esc(d.set)} · ${esc(d.biome)}</span>`;
+      tip.style.left = (bx * s) + 'px'; tip.style.top = (y(d.v) * s - 8) + 'px'; tip.style.opacity = 1;
+      g.querySelector('path').setAttribute('fill', '#d7a64a');
+    });
+    g.addEventListener('mouseleave', () => { tip.style.opacity = 0; g.querySelector('path').setAttribute('fill', '#c4923a'); });
+    g.style.cursor = 'pointer';
+    g.addEventListener('click', () => document.getElementById(BIOME_IDS[data[+g.dataset.i].biome]).scrollIntoView({behavior:'smooth'}));
+  });
+}
+</script>
+</body>
+</html>

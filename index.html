@@ -82,6 +82,30 @@
   .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-flow:dense;gap:10px}
   @media(min-width:700px){.gal .shot.art{grid-column:span 2;grid-row:span 2}}
 
+  /* base showcase */
+  .mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:150px;grid-auto-flow:dense;gap:10px}
+  .mosaic .shot{aspect-ratio:auto;height:100%}
+  .mosaic .shot.big{grid-column:span 2;grid-row:span 2}
+  .mosaic .shot.wide{grid-column:span 2}
+  @media(max-width:760px){.mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:120px}}
+  .comfort{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .cf{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .cf h4{margin:0 0 8px;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;align-items:baseline}
+  .cf h4 span{color:var(--muted);font-weight:500;font-size:12.5px}
+  .cf .lv{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
+  .cf .lv:first-of-type{border-top:0}
+  .cf .pts{font:700 13px Inter,sans-serif;color:var(--muted);width:26px;flex:none;padding-top:12px}
+  .cf .lv.best .pts{color:var(--gold2)}
+  .cf .pcs{display:flex;flex-wrap:wrap;gap:6px}
+  .cf .pc{width:56px;text-align:center;font-size:10.5px;line-height:1.2;color:var(--muted)}
+  .cf .pc span{display:grid;place-items:center;width:56px;height:56px;border-radius:10px;background:radial-gradient(circle at 50% 40%,#2b3038,#121418);border:1px solid var(--line);margin-bottom:3px;overflow:hidden}
+  .cf .lv.best .pc span{border-color:rgba(215,166,74,.6)}
+  .cf .pc img{width:90%;height:90%;object-fit:contain}
+  .mats-cell{display:flex;flex-wrap:wrap;gap:6px 12px}
+  .mats-cell a{display:inline-flex;align-items:center;gap:7px;color:var(--text);text-decoration:none}
+  .mats-cell a:hover{color:var(--gold2)}
+  .mats-cell .ic{width:26px;height:26px;border-radius:6px}
+
   /* lightbox */
   .lb{position:fixed;inset:0;z-index:60;background:rgba(5,6,8,.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
   .lb.open{display:flex}
@@ -146,6 +170,9 @@
     <div class="banner" style="margin-bottom:18px"><img src="images/base.jpg" alt="A Viking longhouse base with a dock" loading="lazy" onerror="this.remove()">
       <div class="title"><div><div class="num">Your home</div><h2>Base upgrades at a glance</h2><div class="tag">Your main base grows one tier per biome. Keep stations inside one roofed hall so their extensions stay in range.</div></div></div>
     </div>
+    <div class="card" style="margin-bottom:14px"><h3>Base showcase <span class="count" data-count="base"></span><a href="#gallery" onclick="setTimeout(()=>document.querySelector('#filters [data-cat=base]').click(),50)">See in the gallery →</a></h3>
+      <div class="mosaic" id="mosaic"></div>
+      <p class="note">Halls, hearths, farms and forges from the official press kit, plus player builds and a high-comfort room from the Valheim wiki. Click any picture to view it full size.</p></div>
     <div class="tablewrap"><table>
       <thead><tr><th>Biome</th><th>Stations to add</th><th>Building material unlocked</th></tr></thead>
       <tbody id="basetable"></tbody>
@@ -158,7 +185,9 @@
         <li><b>Bog Witch</b> (Swamp): food and potion ingredients.</li>
         <li>Trophies on Item Stands, biome rugs, banners and garlands.</li>
       </ul></div>
-      <div class="card c12"><h3>Building and home <span class="count" data-count="base"></span></h3><div class="strip" data-strip="base"></div></div>
+      <div class="card c12"><h3>Comfort cheat sheet <span class="count">· build the best piece of each kind in one room</span></h3>
+        <div class="comfort" id="comfort"></div>
+        <p class="note">Each comfort point adds a minute to Rested (8 minutes at 1 comfort). Pieces of the same kind don't stack, so only the best one counts; a full room reaches 22 comfort, and a Maypole or Yule tree adds a little more. A lit fire under a roof is what starts it all. Pictures and values from the Valheim wiki.</p></div>
       <div class="card c12"><h3>Hildir and the traders <span class="count" data-count="traders"></span></h3><div class="strip" data-strip="traders"></div></div>
       <div class="card c12"><h3>Sailing <span class="count" data-count="sailing"></span></h3><div class="strip" data-strip="sailing"></div></div>
     </div>
@@ -313,10 +342,10 @@ const BASE = [
 
 /* Official press-kit pictures (© Iron Gate Studio), served from the press kit's image CDN.
    [path, categories, caption]. Painted art is detected from the file name. */
-const SB = (p,w,h) => `https://img2.storyblok.com/fit-in/${w}x${h}/f/157036/${p}`;
+const SB = (p,w,h) => /^(https?:|images\/)/.test(p) ? p : `https://img2.storyblok.com/fit-in/${w}x${h}/f/157036/${p}`;
 const PICS = [
  ["3840x2160/72a736f026/valheim_keyart_horizontal_3840x2160.png","general","Valheim key art"],
- ["6000x3319/923032f9e6/traning-fardig1.jpg","general base","Training day"],
+ ["6000x3319/923032f9e6/traning-fardig1.jpg","general","Training day"],
  ["2560x1440/ed87ecf070/news-1.jpg","meadows","Camp at dusk"],
  ["1920x1080/8e4a98bd6a/5-building.jpg","meadows base","Raising a timber hall"],
  ["2219x1248/f5eb05f88f/calltoarms5.png","meadows","Target practice in the Meadows"],
@@ -436,11 +465,18 @@ const PICS = [
  ["2560x1440/1bde3f3288/1-sailing.jpg","sailing","Sailing open water"],
  ["1920x1080/d459af17a1/copy-of-screenshot_2020-09-30_190751.png","sailing","Fishing from the shore"]
 ].map(([p,c,cap]) => ({ p, cats:c.split(' '), cap, art:/art|fardig|malad|skepp/.test(p.split('/').pop()) }));
+// our own base picture, plus player builds from the wiki
+PICS.unshift({ p:'images/base.jpg', cats:['base'], cap:'A longhouse base with a dock', art:false });
+const WIKI_SHOTS = {'Mordheim server - Guild Castle.jpg':'A player-built guild castle (Valheim wiki)','Building screenshot.jpg':'A player-built hall (Valheim wiki)','Comfy room.png':'A high-comfort room (Valheim wiki)'};
+Object.entries((window.VD && VD.baseShots) || {}).forEach(([f,url]) => PICS.push({ p:url, cats:['base'], cap:WIKI_SHOTS[f]||f, art:false }));
 
 const CATS = [["all","All"],["art","Painted art"],...BIOMES.map(b=>[b.id,b.name]),["base","Base & home"],["traders","Traders"],["sailing","Sailing"]];
 const catName = id => (CATS.find(c=>c[0]===id)||[,""])[1];
 const inCat = (pic,c) => c==="all" || (c==="art" ? pic.art : pic.cats.includes(c));
-const ofCat = c => PICS.filter(p=>inCat(p,c)).sort((a,b)=>b.art-a.art);
+// base pictures lead with real builds; everything else shows painted art first
+const BASE_FIRST = ['images/base.jpg','Guild_Castle','h-h4','14village','h-h5','Building_screenshot','5-building','h-h6','Comfy_room','h-h7','h-h3'];
+const baseRank = p => { const i = BASE_FIRST.findIndex(k => p.p.includes(k)); return i < 0 ? 99 : i; };
+const ofCat = c => PICS.filter(p=>inCat(p,c)).sort((a,b)=> c==='base' ? baseRank(a)-baseRank(b) || b.art-a.art : b.art-a.art);
 
 /* guide shorthand -> wiki creature name, per biome (the same word can mean different creatures) */
 const MOB_NAMES = {
@@ -495,7 +531,7 @@ function render(){
         <div class="card c6"><h3>Enemies</h3>${tags(b.enemies,x=>VG.findMob((MOB_NAMES[b.id]||{})[x]||x),VG.mobUrl)}</div>
         <div class="card c6"><h3>Gather</h3>${tags(b.gather,VG.findItem,VG.itemUrl)}</div>
         ${mobs.length?`<div class="card c12"><h3>Creatures and loot <span class="count">· ${mobs.length}</span><a href="creatures.html?biome=${encodeURIComponent(b.name)}">All ${esc(b.name)} creatures →</a></h3><div class="mobgrid">${mobs.map(VG.mobRow).join('')}</div>${b.id==='deepnorth'?'<p class="note">The wiki is still documenting the Deep North, so more of its creatures will appear here as it fills in.</p>':''}</div>`:''}
-        <div class="card c8"><h3>Craft</h3><ul>${b.craft.map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>${b.dungeons?`<p class="note">Dungeons: ${esc(b.dungeons)}</p>`:''}</div>
+        <div class="card c8"><h3>Craft<a href="gear.html#${b.id}">Suggested gear &amp; sets →</a></h3><ul>${b.craft.map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>${b.dungeons?`<p class="note">Dungeons: ${esc(b.dungeons)}</p>`:''}</div>
         <div class="card c4"><h3>Base upgrades</h3>${list(b.base)}</div>
         ${b.route?`<div class="card c12 new"><h3>Route to the boss</h3><ol>${b.route.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="note">${esc(b.routeNote)}</p></div>`:''}
         ${b.isNew?`<div class="card c12 new"><h3>New in 1.0 · ${esc(b.isNew[0])}</h3><p>${esc(b.isNew[1])}</p></div>`:''}
@@ -505,7 +541,16 @@ function render(){
       </div>
     </section>`);
   });
-  document.getElementById('basetable').innerHTML=BASE.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  document.getElementById('basetable').innerHTML=BASE.map(([biome,stations,mats])=>`<tr><td>${esc(biome)}</td><td>${esc(stations)}</td><td><div class="mats-cell">${
+    mats.split(', ').map(m=>{ const it=VG.findItem(m); return it?`<a href="${VG.itemUrl(it)}">${VG.icon(it,26)}${esc(m)}</a>`:`<span>${esc(m)}</span>`; }).join('')}</div></td></tr>`).join('');
+  const basePics = ofCat('base');
+  document.getElementById('mosaic').innerHTML = basePics.map((p,i)=>shot(p,'base',i).replace('class="shot', `class="shot${i%9===0?' big':i%9===5?' wide':''}`)).join('');
+  // comfort: one card per kind, best level highlighted
+  const kinds = [];
+  ((window.VD && VD.comfort) || []).forEach(r => { let k = kinds.find(x=>x.cat===r.cat); if(!k) kinds.push(k={cat:r.cat, rows:[]}); k.rows.push(r); });
+  document.getElementById('comfort').innerHTML = kinds.map(k => { const top = Math.max(...k.rows.map(r=>r.value));
+    return `<div class="cf"><h4>${esc(k.cat)}<span>up to +${top}</span></h4>${k.rows.sort((a,b)=>b.value-a.value).map(r=>`<div class="lv${r.value===top?' best':''}"><div class="pts">+${r.value}</div><div class="pcs">${
+      r.pieces.map(pc=>`<div class="pc" title="${esc(pc.name)}"><span>${pc.img?`<img src="${esc(pc.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>${esc(pc.name)}</div>`).join('')}</div></div>`).join('')}</div>`; }).join('');
   document.querySelectorAll('[data-strip]').forEach(el=>fillStrip(el, el.dataset.strip));
 
   // gallery with filters
