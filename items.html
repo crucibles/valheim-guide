@@ -37,6 +37,28 @@
   ol.steps a:hover{color:var(--gold2)}
   ol.steps .at{color:var(--gold2);white-space:nowrap}
   ol.steps small{color:var(--muted)}
+  .bchip{display:inline-block;font-size:11.5px;letter-spacing:.04em;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 8px;margin-top:3px}
+  .nextup{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:linear-gradient(90deg,rgba(215,166,74,.14),rgba(215,166,74,.03));border:1px solid rgba(215,166,74,.4);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .nextup .lbl{flex-basis:100%;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .nextup .big{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--text)}
+  .nextup .big .ic{width:52px;height:52px;border-color:var(--gold)}
+  .nextup .big b{display:block;font-size:17px;color:var(--gold2)}
+  .nextup .big:hover b{text-decoration:underline}
+  .nextup .why{flex:1 1 220px;color:#cfc8b8;font-size:14px}
+  .nextup .or{color:var(--muted)}
+  .nextup.toptier{background:var(--panel2);border-color:var(--line)}
+  .path{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+  .pstep{display:flex;flex-direction:column;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;position:relative}
+  .pstep + .pstep::before{content:"›";position:absolute;left:-8px;top:38px;color:var(--muted);font-size:16px;line-height:1}
+  .pstep.past{opacity:.5}
+  .pstep.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+  .pb{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+  .pi{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;text-decoration:none;color:var(--text);font-size:12.5px;line-height:1.25}
+  .pi .ic{width:40px;height:40px}
+  .pi.alt{flex-direction:row;text-align:left;font-size:11.5px;color:var(--muted);gap:6px}
+  .pi.alt .ic{width:28px;height:28px}
+  .pi.me span{color:var(--gold2);font-weight:600}
+  .pi:hover span{color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -124,7 +146,7 @@ const GATHER = {
   'stone':['Pick up loose stones, or break rocks with a pickaxe.',['Antler pickaxe']],
   'flint':['Pick it up by hand along shores and rivers in the Meadows and Black Forest.',[]],
   'finewood':['Chop Birch or Oak trees. Needs a Bronze axe or better.',['Bronze axe']],
-  'corewood':['Chop Pine trees in the Black Forest. Needs a Bronze axe or better.',['Bronze axe']],
+  'corewood':['Chop Pine trees in the Black Forest with any axe.',['Flint axe']],
   'ancient bark':['Chop Ancient trees in the Swamp. Needs an Iron axe or better.',['Iron axe']],
   'yggdrasil wood':['Chop Yggdrasil shoots in the Mistlands. Needs a Black metal axe.',['Black metal axe']],
   'copper ore':['Mine copper deposits in the Black Forest. Needs an Antler pickaxe (from Eikthyr).',['Antler pickaxe']],
@@ -223,6 +245,74 @@ function collectCard(i){
     <p class="note">Amounts assume one item per craft. Arrows and bolts come in stacks, so check the wiki for exact batch sizes.</p></div>`;
 }
 
+/* ---------- upgrade paths: what comes next ---------- */
+const BIOME = ['Meadows','Black Forest','Swamp','Mountains','Plains','Mistlands','Ashlands','Deep North'];
+/* Each step is [biome index, recommended, ...alternatives]. */
+const LINES = [
+  {name:'Axes', steps:[[0,'Stone axe'],[0,'Flint axe'],[1,'Bronze axe'],[2,'Iron axe'],[4,'Black metal axe'],[5,'Jotun Bane'],[6,'Berserkir Axes']]},
+  {name:'Pickaxes', steps:[[0,'Antler pickaxe'],[1,'Bronze pickaxe'],[2,'Iron pickaxe'],[5,'Black Metal Pickaxe']]},
+  {name:'Swords', steps:[[1,'Bronze Sword'],[2,'Iron sword'],[3,'Silver sword'],[4,'Black metal sword'],[5,'Mistwalker','Krom'],[6,'Nidhögg','Slayer']]},
+  {name:'Maces', steps:[[0,'Club'],[1,'Bronze mace'],[2,'Iron mace'],[3,'Frostner'],[4,'Porcupine'],[6,'Flametal mace']]},
+  {name:'Spears', steps:[[0,'Flint spear'],[1,'Bronze Spear','Abyssal Harpoon'],[2,'Ancient bark spear'],[3,'Fang spear'],[5,'Carapace Spear'],[6,'Splitnir']]},
+  {name:'Knives', steps:[[0,'Flint knife'],[1,'Copper knife','Abyssal razor'],[3,'Silver knife'],[4,'Black metal knife'],[5,'Skoll and Hati']]},
+  {name:'Atgeirs', steps:[[1,'Bronze atgeir'],[2,'Iron atgeir'],[4,'Black metal atgeir'],[5,'Himminafl']]},
+  {name:'Battleaxes', steps:[[2,'Battleaxe'],[3,'Crystal battleaxe'],[4,'Black Metal Battleaxe'],[5,'Skull Splittur']]},
+  {name:'Sledges', steps:[[1,'Stagbreaker'],[2,'Iron sledge'],[5,'Demolisher']]},
+  {name:'Bows', steps:[[0,'Crude bow'],[1,'Finewood Bow'],[2,'Huntsman bow'],[3,'Draugr Fang'],[5,'Spinesnap'],[6,'Ash Fang']]},
+  {name:'Crossbows', steps:[[5,'Arbalest'],[6,'Ripper']]},
+  {name:'Arrows', steps:[[0,'Wood arrow'],[0,'Flinthead arrow','Fire arrow'],[1,'Bronzehead arrow'],[2,'Ironhead arrow','Poison arrow'],[3,'Obsidian arrow','Frost arrow','Silver arrow'],[4,'Needle arrow'],[5,'Carapace arrow'],[6,'Charred arrow']]},
+  {name:'Bolts', steps:[[1,'Bone bolt'],[2,'Iron bolt'],[4,'Black Metal Bolt'],[5,'Carapace bolt'],[6,'Charred bolt']]},
+  {name:'Shields', steps:[[0,'Wood shield'],[1,'Bronze buckler'],[2,'Banded shield','Iron buckler'],[3,'Silver shield'],[4,'Black metal shield'],[5,'Carapace shield','Carapace Buckler'],[6,'Flametal Shield']]},
+  {name:'Tower shields', steps:[[0,'Wood Tower Shield'],[1,'Bone Tower Shield'],[2,'Iron tower shield','Serpent scale shield'],[4,'Black Metal Tower Shield'],[6,'Flametal Tower Shield']]},
+  {name:'Elemental staffs', steps:[[5,'Staff of Embers','Staff of Frost'],[6,'Staff of Fracturing','Dundr','Staff of the Wild']]},
+  {name:'Blood magic staffs', steps:[[5,'Dead Raiser','Staff of Protection'],[6,'Trollstav']]},
+  {name:'Capes', steps:[[0,'Deer hide cape'],[1,'Troll hide cape'],[3,'Wolf fur cape'],[4,'Lox Cape','Linen cape'],[5,'Feather cape'],[6,'Ashen cape','Asksvin cloak']]},
+];
+/* Armor: the next set, split by slot using each piece's type. */
+const SETS = [[0,['Rag tunic','Rag trousers']],[0,['Leather helmet','Leather tunic','Leather pants']],
+  [1,['Bronze helmet','Bronze plate cuirass','Bronze plate leggings'],['Troll leather hood','Troll leather tunic','Troll leather trousers']],
+  [2,['Iron helmet','Iron scale mail','Iron greaves'],['Root mask','Root harnesk','Root leggings']],
+  [3,['Drake helmet','Wolf hide chestpiece','Wolf hide trousers'],['Fenris hood','Fenris coat','Fenris leggings']],
+  [4,['Padded helmet','Padded cuirass','Padded greaves']],
+  [5,['Carapace helmet','Carapace breastplate','Carapace greaves'],['Eitr-weave hood','Eitr-weave robe','Eitr-weave trousers']],
+  [6,['Flametal Helmet','Flametal Breastplate','Flametal Greaves'],['Hood of Ask','Breastplate of Ask','Trousers of Ask'],['Hood of Embla','Robes of Embla','Trousers of Embla']]];
+[['Head','Helmets'],['Chest','Chest armor'],['Legs','Leg armor']].forEach(([slot, name]) => LINES.push({name, steps:
+  SETS.map(([b, ...sets]) => [b, ...sets.map(s => s.find(n => findItem(n)?.type === slot)).filter(Boolean)]).filter(s => s.length > 1)}));
+const UPNOTE = {
+  'Bronze axe':'Chops Birch and Oak trees for Finewood.','Iron axe':'Chops the Ancient trees in the Swamp.',
+  'Black metal axe':'Chops Yggdrasil shoots in the Mistlands.','Antler pickaxe':'Mines copper, tin and Muddy scrap piles.',
+  'Bronze pickaxe':'Mines faster than the Antler pickaxe.','Iron pickaxe':'Mines silver and obsidian in the Mountains.',
+  'Black Metal Pickaxe':'The fastest pickaxe.','Finewood Bow':'A big jump in damage over the Crude bow.',
+};
+/* resolve lines to real items once */
+const PATHS = LINES.map(l => ({name:l.name, steps:l.steps.map(([b, ...ns]) => ({b, items:ns.map(findItem).filter(Boolean)})).filter(s => s.items.length)}));
+function findPath(i){
+  for (const p of PATHS) { const k = p.steps.findIndex(s => s.items.includes(i)); if (k >= 0) return {p, k}; }
+  /* elemental versions (Nidhögg the Bleeding…) sit at their base weapon's step */
+  for (const [n] of i.mats || []) { const base = findItem(n); if (!base || base.type !== i.type) continue;
+    for (const p of PATHS) { const k = p.steps.findIndex(s => s.items.includes(base)); if (k >= 0) return {p, k, base}; } }
+  return null;
+}
+const biomeChip = b => `<span class="bchip" style="--c:${VG.BIOME_COLOR[BIOME[b]]}">${BIOME[b]}</span>`;
+function upgradeCard(i){
+  const hit = findPath(i); if (!hit) return '';
+  const {p, k, base} = hit, next = p.steps[k+1], prev = p.steps[k-1];
+  const link = it => `<a href="${itemUrl(it)}">${esc(it.name)}</a>`;
+  const or = s => s.items.length > 1 ? ` <span class="or">Other options: ${s.items.slice(1).map(link).join(', ')}.</span>` : '';
+  const head = next
+    ? `<div class="nextup"><span class="lbl">Next upgrade</span><a class="big" href="${itemUrl(next.items[0])}">${icon(next.items[0],52)}<div><b>${esc(next.items[0].name)}</b>${biomeChip(next.b)}</div></a>
+        <div class="why">${UPNOTE[next.items[0].name] ? esc(UPNOTE[next.items[0].name]) + ' ' : ''}${next.b > p.steps[k].b ? `Unlocks once you reach the ${BIOME[next.b]}.` : 'Available in the same biome, so make it soon.'}${or(next)}</div></div>`
+    : `<div class="nextup toptier"><span class="lbl">Top of the line</span><div class="why">Nothing beats this in ${esc(p.name.toLowerCase())} yet. ${p.steps[k].items.length > 1 || base ? 'Pick the version that suits how you play.' : ''}</div></div>`;
+  return `<div class="card" id="upgrades"><h3>Upgrade path <span class="count">· ${esc(p.name)}</span></h3>
+    ${base ? `<p class="note" style="margin:0 0 10px">An upgraded version of ${link(base)}.</p>` : ''}
+    ${head}
+    <div class="path">${p.steps.map((s, n) => `<div class="pstep${n < k ? ' past' : n === k ? ' cur' : ''}">
+      <div class="pb" style="--c:${VG.BIOME_COLOR[BIOME[s.b]]}">${BIOME[s.b]}</div>
+      ${s.items.map((it, m) => `<a class="pi${m ? ' alt' : ''}${it === i || (base && it === base) ? ' me' : ''}" href="${itemUrl(it)}" title="${esc(it.name)}">${icon(it, m ? 28 : 40)}<span>${esc(it.name)}</span></a>`).join('')}
+    </div>`).join('')}</div>
+    ${prev ? `<p class="note">Before this: ${prev.items.map(link).join(' or ')}.</p>` : ''}</div>`;
+}
+
 function showItem(i){
   document.title = `${i.name} · Valheim Guide`;
   const g = itemGroup(i), st = i.stats || {};
@@ -249,6 +339,7 @@ function showItem(i){
     <div class="detail">
       <div class="stack">
         ${i.about ? `<div class="card"><p>${esc(i.about)}</p></div>` : ''}
+        ${upgradeCard(i)}
         ${i.mats?.length ? `<div class="card"><h3>Recipe${st['crafting level'] ? ` <span class="count">· station level ${esc(st['crafting level'])}</span>` : ''}</h3><div class="mats">${i.mats.map(([n,q]) => {
           const it = findItem(n); return it ? `<a class="mat" href="${itemUrl(it)}">${icon(it,38)}<div><b>${esc(it.name)}</b><small>× ${q}</small></div></a>`
             : `<div class="mat">${icon({name:n},38)}<div><b>${esc(n)}</b><small>× ${q}</small></div></div>`; }).join('')}</div>
