@@ -1,0 +1,196 @@
+/* Shared code for every page: lookups into the wiki data, the site header,
+   and the fuzzy search box. Pages call VG.mountHeader(...) then VG.initSearch(...). */
+(function(){
+const VD = window.VD || {items:[], mobs:[], alias:{}};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+/* ---------- lookups ---------- */
+const BIOMES = [
+  ['Meadows','#b7d39a'],['Black Forest','#7a9a80'],['Swamp','#9a9a6a'],['Mountains','#c9d6e6'],['Plains','#e6c57a'],
+  ['Mistlands','#a99bd0'],['Ashlands','#e0703c'],['Deep North','#e8f1fa'],['Ocean','#6fa8c9']
+];
+const BIOME_COLOR = Object.fromEntries(BIOMES);
+const itemByName = new Map(VD.items.map(i => [norm(i.name), i]));
+const mobByName  = new Map(VD.mobs.map(m => [norm(m.name), m]));
+const itemById   = new Map(VD.items.map(i => [i.id, i]));
+const mobById    = new Map(VD.mobs.map(m => [m.id, m]));
+function variants(n){
+  const k = norm(n).replace(/\s*\(.*?\)\s*/g,' ').trim(), out = [k];
+  if (VD.alias[k]) out.push(norm(VD.alias[k]));
+  if (k.endsWith('ves')) out.push(k.slice(0,-3)+'f');
+  if (k.endsWith('ies')) out.push(k.slice(0,-3)+'y');
+  if (k.endsWith('es'))  out.push(k.slice(0,-2));
+  if (k.endsWith('s'))   out.push(k.slice(0,-1));
+  return out.flatMap(v => [v, norm(VD.alias[v] || '')]).filter(Boolean);
+}
+const lookup = map => n => { for (const v of variants(n)) { const x = map.get(v); if (x) return x; } return null; };
+const findItem = lookup(itemByName), findMob = lookup(mobByName);
+const itemUrl = i => `items.html?id=${encodeURIComponent(i.id)}`;
+const mobUrl  = m => `creatures.html?id=${encodeURIComponent(m.id)}`;
+const wikiUrl = page => `https://valheim.fandom.com/wiki/${encodeURIComponent(String(page).replace(/ /g,'_'))}`;
+
+const GROUPS = ['Materials','Food','Meads','Weapons','Armor & shields','Ammo','Tools','Trinkets','Seeds','Trophies'];
+function itemGroup(i){
+  const t = (i.type||'').toLowerCase(), k = i.kind;
+  if (t === 'trophy') return 'Trophies';
+  if (/mead/.test(t)) return 'Meads';
+  if (/food|feast|fish/.test(t)) return 'Food';
+  if (/arrow|bolt|ammo/.test(t)) return 'Ammo';
+  if (/^(tool|pickaxe)$/.test(t)) return 'Tools';
+  if (k === 'armor' || /head|body|chest|legs|cape|shield/.test(t)) return 'Armor & shields';
+  if (k === 'weapon') return 'Weapons';
+  if (k === 'trinket' || /trinket|accessory/.test(t)) return 'Trinkets';
+  if (/seed/.test(t)) return 'Seeds';
+  return 'Materials';
+}
+function icon(i, px){
+  const g = esc((i && i.name || '?')[0]);
+  return `<span class="ic" style="width:${px}px;height:${px}px">${i && i.icon
+    ? `<img src="${esc(i.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'gl',textContent:'${g}'}))">`
+    : `<span class="gl">${g}</span>`}</span>`;
+}
+function portrait(m, cls=''){
+  const g = esc((m && m.name || '?')[0]);
+  return `<span class="pt ${cls}">${m && m.pic
+    ? `<img src="${esc(m.pic)}" alt="${esc(m.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'gl',textContent:'${g}'}))">`
+    : `<span class="gl">${g}</span>`}</span>`;
+}
+const mobBiome = m => (m.biomes||[]).find(b => BIOME_COLOR[b]) || 'Other';
+const bossFirst = (a,b) => (+a.boss) - (+b.boss) || (parseFloat(a.hp?.[0])||0) - (parseFloat(b.hp?.[0])||0);
+
+/* small inline "creature + loot icons" card used by the guide and creature pages */
+function mobRow(m){
+  const loot = (m.drops||[]).map(d => { const it = findItem(d.item); return it
+      ? `<a href="${itemUrl(it)}" title="${esc(it.name)}${d.s0?` (${esc(d.s0)})`:''}">${icon(it,30)}</a>` : ''; }).join('');
+  const bits = [m.hp?.[0] && `HP ${esc(m.hp[0])}`, m.weak && `weak to ${esc(m.weak.split(/[,\s]+/).filter(Boolean).join(', '))}`].filter(Boolean).join(' · ');
+  return `<div class="mob"><a href="${mobUrl(m)}" aria-label="${esc(m.name)}">${portrait(m)}</a><div class="mb">
+    <a class="mn" href="${mobUrl(m)}">${esc(m.name)}</a>${m.boss?'<span class="tagboss">Boss</span>':''}
+    <div class="ms">${bits || '&nbsp;'}</div>${loot?`<div class="loot">${loot}</div>`:''}</div></div>`;
+}
+
+/* ---------- header ---------- */
+function mountHeader({current, sub=''}){
+  const h = document.getElementById('site');
+  const L = [['index.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['index.html#gallery','Gallery','gallery'],['index.html#play','Play with us','play']];
+  h.innerHTML = `<div class="wrap bar1">
+      <a class="brand" href="index.html">ᚠ Valheim Guide</a>
+      <nav class="mainlinks" aria-label="Site">${L.map(([href,t,k]) => `<a href="${href}"${k===current?' class="cur" aria-current="page"':''}>${t}</a>`).join('')}</nav>
+      <div class="search" role="search">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search items, creatures, bosses…" autocomplete="off" spellcheck="false" aria-label="Search" aria-controls="results" aria-expanded="false">
+        <kbd>/</kbd><div class="results" id="results" role="listbox"></div>
+      </div>
+    </div>${sub ? `<div class="bar2"><div class="wrap">${sub}</div></div>` : ''}`;
+  // keep the scroll offset equal to the real header height (it wraps on phones)
+  const set = () => document.documentElement.style.setProperty('--navh', h.offsetHeight + 'px');
+  set(); new ResizeObserver(set).observe(h);
+}
+
+/* Highlight the pill of the section in view. Scrolls ONLY the pill strip sideways:
+   calling scrollIntoView() here would cancel the page's own smooth scroll. */
+function trackSections(pillBox, sections){
+  const pills = [...pillBox.querySelectorAll('a')];
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    pills.forEach(p => {
+      const on = p.getAttribute('href') === '#' + e.target.id;
+      p.classList.toggle('active', on);
+      if (on) pillBox.scrollTo({left: p.offsetLeft - pillBox.clientWidth/2 + p.offsetWidth/2, behavior:'smooth'});
+    });
+  }), {rootMargin:'-35% 0px -60% 0px'});
+  sections.forEach(s => obs.observe(s));
+}
+
+/* ---------- fuzzy search ---------- */
+function osa(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  const d=Array.from({length:m+1},(_,i)=>{const r=new Array(n+1).fill(0); r[0]=i; return r;});
+  for(let j=0;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+    const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+  }
+  return d[m][n];
+}
+const isStart = (t,i) => i===0 || /[^a-z0-9]/.test(t[i-1]);
+function fuzzy(q, t){
+  const i=t.indexOf(q);
+  if(i>=0) return { s: 100 + (isStart(t,i)?30:0) + (q.length===t.length?60:0) - i*0.3, idx:[...Array(q.length)].map((_,k)=>i+k) };
+  if(q.length>=2){
+    let idx=[], ti=0, s=0, prev=-2, ok=true;
+    for(const c of q){ while(ti<t.length&&t[ti]!==c) ti++; if(ti>=t.length){ok=false;break;} s+=(ti===prev+1?6:1)+(isStart(t,ti)?5:0); idx.push(ti); prev=ti; ti++; }
+    if(ok){ const span=idx[idx.length-1]-idx[0]+1; if(span<=q.length*2+2) return { s: 45 + s - (span-q.length), idx }; }
+  }
+  if(q.length>=3){
+    const maxd = q.length<=4 ? 1 : q.length<=8 ? 2 : 3; let best=null;
+    for(const m of t.matchAll(/[a-z0-9]+/g)){
+      const w=m[0], d=Math.min(osa(q,w), osa(q,w.slice(0,q.length)));
+      if(d<=maxd && (!best || d<best.d)) best={ d, s: 38 - d*9, idx:[...Array(Math.min(w.length,q.length))].map((_,k)=>m.index+k) };
+    }
+    if(best) return best;
+  }
+  return null;
+}
+function rank(entries, raw, limit=14){
+  const q=norm(raw).trim(); if(!q) return [];
+  const toks=q.split(/\s+/), res=[];
+  for(const e of entries){
+    let total=0, idx=new Set(), ok=true;
+    for(const t of toks){
+      const a=fuzzy(t,e.n);
+      if(a){ total+=a.s; a.idx.forEach(x=>idx.add(x)); continue; }
+      const c=e.hay.indexOf(t);
+      if(c>=0){ total+=35 + (isStart(e.hay,c)?10:0); continue; }
+      ok=false; break;
+    }
+    const whole = toks.length>1 && fuzzy(q,e.n);
+    if(whole && whole.s+40 > (ok?total:0)){ ok=true; total=whole.s+40; idx=new Set(whole.idx); }
+    if(ok) res.push({ e, total: total - e.name.length*0.15 + (e.boost||0), idx });
+  }
+  return res.sort((a,b)=>b.total-a.total).slice(0,limit);
+}
+function entry(o){ return Object.assign(o, { n: norm(o.name), hay: norm(`${o.kind} ${o.place||''} ${o.ctx||''}`) }); }
+const ENTRIES = [];
+function addEntries(list){ list.forEach(o => ENTRIES.push(entry(o))); }
+addEntries(VD.items.map(i => ({ name:i.name, kind:i.type || itemGroup(i), place:itemGroup(i), ctx:i.desc, icon:i.icon, href:itemUrl(i), boost:3 })));
+addEntries(VD.mobs.map(m => ({ name:m.name, kind:m.boss?'Boss':'Creature', place:(m.biomes||[]).join(', '), ctx:(m.drops||[]).map(d=>d.item).join(', '), icon:m.pic, href:mobUrl(m), boost:6 })));
+const known = name => !!(findItem(name) || findMob(name));
+
+function hl(name, idx){ return [...name].map((ch,i)=>idx.has(i)?`<mark>${esc(ch)}</mark>`:esc(ch)).join(''); }
+function initSearch(){
+  const qEl=document.getElementById('q'), rEl=document.getElementById('results');
+  let hits=[], sel=0;
+  const draw = () => {
+    const v=qEl.value.trim();
+    if(!v){ rEl.classList.remove('open'); qEl.setAttribute('aria-expanded','false'); return; }
+    hits=rank(ENTRIES, v); sel=0;
+    rEl.innerHTML = hits.length ? hits.map((h,i)=>`<a class="r${i===sel?' sel':''}" role="option" data-i="${i}" href="${esc(h.e.href||'#')}">
+        <span class="ri">${h.e.icon?`<img src="${esc(h.e.icon)}" alt="" referrerpolicy="no-referrer">`:`<i style="background:${h.e.color||'var(--gold)'}"></i>`}</span>
+        <span class="rb"><div class="nm">${hl(h.e.name,h.idx)}</div>
+        <div class="mt">${esc(h.e.kind)}${h.e.place&&h.e.place!==h.e.kind?` · ${esc(h.e.place)}`:''}</div>
+        ${h.e.ctx?`<div class="cx">${esc(h.e.ctx)}</div>`:''}</span></a>`).join('')
+      : `<div class="hint">Nothing matches “${esc(v)}”. Try fewer letters or another spelling.</div>`;
+    rEl.classList.add('open'); qEl.setAttribute('aria-expanded','true');
+  };
+  const setSel = i => { const b=rEl.querySelectorAll('.r'); if(!b.length) return; sel=(i+b.length)%b.length; b.forEach((x,k)=>x.classList.toggle('sel',k===sel)); b[sel].scrollIntoView({block:'nearest'}); };
+  const go = h => { rEl.classList.remove('open'); qEl.blur(); if(h.e.go) h.e.go(); else location.href = h.e.href; };
+  qEl.addEventListener('input', draw);
+  qEl.addEventListener('focus', () => { if(qEl.value.trim()) draw(); });
+  qEl.addEventListener('keydown', e => {
+    if(e.key==='ArrowDown'){ e.preventDefault(); setSel(sel+1); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); setSel(sel-1); }
+    else if(e.key==='Enter'){ e.preventDefault(); if(hits[sel]) go(hits[sel]); }
+    else if(e.key==='Escape'){ qEl.value=''; draw(); qEl.blur(); }
+  });
+  rEl.addEventListener('click', e => { const a=e.target.closest('.r'); if(!a) return; const h=hits[+a.dataset.i]; if(h && h.e.go){ e.preventDefault(); go(h); } });
+  document.addEventListener('click', e => { if(!e.target.closest('.search')) rEl.classList.remove('open'); });
+  document.addEventListener('keydown', e => {
+    if(e.key==='/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.body.classList.contains('lb-open')){ e.preventDefault(); qEl.focus(); qEl.select(); }
+  });
+}
+
+window.VG = { VD, esc, norm, BIOMES, BIOME_COLOR, GROUPS, itemGroup, findItem, findMob, itemById, mobById, itemUrl, mobUrl, wikiUrl,
+  icon, portrait, mobRow, mobBiome, bossFirst, mountHeader, trackSections, initSearch, addEntries, rank, entry, known };
+})();

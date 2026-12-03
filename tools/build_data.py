@@ -1,0 +1,333 @@
+"""Build assets/data.js from the Valheim Fandom wiki (https://valheim.fandom.com, text CC BY-SA).
+
+Pulls every page that uses the item / weapon / armor / trinket / creature infoboxes,
+parses the infobox fields and drop tables, resolves icon URLs, and writes one JS file
+the site loads as window.VD. Re-run it to refresh the data:
+
+    python tools/build_data.py
+"""
+import json, re, sys, time, urllib.parse, urllib.request
+from pathlib import Path
+
+API = "https://valheim.fandom.com/api.php"
+UA = "valheim-guide-builder/1.0 (fan guide data refresh)"
+OUT = Path(__file__).resolve().parent.parent / "assets" / "data.js"
+ITEM_TEMPLATES = ["Infobox item", "Infobox weapon", "Infobox armor", "Infobox trinket"]
+
+
+def api(**params):
+    params.update(format="json", formatversion="2")
+    data = urllib.parse.urlencode(params).encode()
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(API, data=data, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except Exception as e:  # network hiccup: back off and retry
+            if attempt == 3:
+                raise
+            time.sleep(2 + attempt * 3)
+
+
+def embedded_in(template):
+    titles, cont = [], {}
+    while True:
+        d = api(action="query", list="embeddedin", eititle="Template:" + template, eilimit="500", einamespace="0", **cont)
+        titles += [p["title"] for p in d["query"]["embeddedin"]]
+        if "continue" not in d:
+            return titles
+        cont = d["continue"]
+
+
+def chunks(seq, n=50):
+    for i in range(0, len(seq), n):
+        yield seq[i:i + n]
+
+
+def page_contents(titles):
+    out = {}
+    for batch in chunks(sorted(set(titles))):
+        d = api(action="query", prop="revisions|redirects", rvprop="content", rvslots="main", rdlimit="max", titles="|".join(batch))
+        for p in d["query"]["pages"]:
+            if "revisions" in p:
+                out[p["title"]] = (p["revisions"][0]["slots"]["main"]["content"], [r["title"] for r in p.get("redirects", [])])
+        time.sleep(0.3)
+    return out
+
+
+# ---------- tiny wikitext helpers ----------
+def find_templates(text, name_re):
+    """Yield (name, body) for every {{template}} whose name matches, with balanced braces."""
+    for m in re.finditer(r"\{\{\s*(" + name_re + r")\s*(?=[|}\n])", text, re.I):
+        depth, i = 0, m.start()
+        while i < len(text):
+            if text.startswith("{{", i):
+                depth += 1; i += 2; continue
+            if text.startswith("}}", i):
+                depth -= 1; i += 2
+                if depth == 0:
+                    yield m.group(1), text[m.end():i - 2]
+                    break
+                continue
+            i += 1
+
+
+def split_params(body):
+    parts, depth, sq, cur, i = [], 0, 0, "", 0
+    while i < len(body):
+        two = body[i:i + 2]
+        if two == "{{": depth += 1; cur += two; i += 2; continue
+        if two == "}}": depth -= 1; cur += two; i += 2; continue
+        if two == "[[": sq += 1; cur += two; i += 2; continue
+        if two == "]]": sq -= 1; cur += two; i += 2; continue
+        if body[i] == "|" and depth == 0 and sq == 0:
+            parts.append(cur); cur = ""; i += 1; continue
+        cur += body[i]; i += 1
+    parts.append(cur)
+    params = {}
+    for p in parts:
+        if "=" in p:
+            k, v = p.split("=", 1)
+            params[k.strip().lower()] = v.strip()
+    return params
+
+
+def plain(s):
+    s = re.sub(r"<ref.*?</ref>|<ref[^>]*/>", "", s or "", flags=re.S)
+    s = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", s)
+    s = re.sub(r"\{\{[^{}]*\}\}", "", s)
+    s = re.sub(r"<br\s*/?>", "\n", s)
+    s = re.sub(r"<[^>]+>|'''?", "", s)
+    return re.sub(r"[ \t]+", " ", s).strip()
+
+
+def links(s):
+    return [l.split("|")[0].strip() for l in re.findall(r"\[\[([^\]]+)\]\]", s or "") if not l.lower().startswith(("file:", "category:"))]
+
+
+def materials(s):
+    """'* [[Wood]] x2' lines or '5 [[Troll hide]]<br>3 [[Bone]]' -> [[name, qty], ...]"""
+    out = []
+    for m in re.finditer(r"(\d+)\s*x?\s*\[\[([^\]|]+)(?:\|[^\]]*)?\]\]|\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\s*[x×]\s*(\d+)", s or ""):
+        if m.group(2):
+            out.append([m.group(2).strip(), int(m.group(1))])
+        else:
+            out.append([m.group(3).strip(), int(m.group(4))])
+    return out
+
+
+def num(s):
+    m = re.search(r"-?\d+(?:\.\d+)?", s or "")
+    return float(m.group()) if m else None
+
+
+def slug(s):
+    s = s.lower().replace("ö", "o").replace("ä", "a").replace("å", "a").replace("ø", "o")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+STAT_KEYS = ["slash", "pierce", "blunt", "chop", "pickaxe", "fire", "frost", "lightning", "poison", "spirit",
+             "armor", "block armor", "block force", "parry bonus", "backstab", "knockback", "stamina", "eitr",
+             "durability", "movement speed", "health", "stamina", "duration", "healing", "eitr regen", "effect",
+             "set effect", "set pieces", "crafting level", "repair level", "buy", "sell"]
+
+
+def parse_item(params, page):
+    name = plain(params.get("title") or "") or page
+    mats = materials(params.get("materials") or params.get("materials 1") or "")
+    stats = {}
+    for k in STAT_KEYS:
+        v = plain(params.get(k, ""))
+        if v and v not in ("-", "—"):
+            stats[k] = v
+    return {
+        "name": name[0].upper() + name[1:],
+        "page": page,
+        "img": (params.get("image") or "").split("|")[0].strip(),
+        "desc": plain(params.get("description", "")),
+        "type": plain(params.get("type", "")).split("\n")[0],
+        "src": links(params.get("source", "")) or [plain(params.get("source", ""))] if params.get("source") else [],
+        "usage": plain(params.get("usage", "")),
+        "weight": num(params.get("weight")),
+        "stack": num(params.get("stack")),
+        "tp": plain(params.get("teleport", "")),
+        "mats": mats,
+        "stats": stats,
+    }
+
+
+def parse_creature(params, text, page):
+    drops = []
+    for _, body in find_templates(text, r"drop row"):
+        p = split_params(body)
+        it = plain(p.get("item", ""))
+        if it:
+            drops.append({"item": it, "s0": plain(p.get("0star", "")), "s1": plain(p.get("1star", "")), "s2": plain(p.get("2star", ""))})
+    if not drops:
+        drops = [{"item": l, "s0": "", "s1": "", "s2": ""} for l in links(params.get("drops", ""))]
+    hp = [plain(params.get(k, "")) for k in ("health 0star", "health 1star", "health 2star")]
+    if not hp[0]:
+        hp = [plain(params.get("health", ""))]
+    intro = re.sub(r"\{\{[\s\S]*?\}\}\n", "", text.split("==")[0], count=0)
+    intro = plain(re.sub(r"\{\{infobox creature[\s\S]*", "", intro, flags=re.I)) if "{{" not in intro else plain(intro)
+    return {
+        "name": page,
+        "page": page,
+        "img": (params.get("image 0star") or params.get("image") or "").split("|")[0].strip(),
+        "biomes": links(params.get("location", "")) or [plain(params.get("location", ""))],
+        "faction": plain(params.get("faction", "")),
+        "tame": plain(params.get("tameable", "")),
+        "hp": [h for h in hp if h],
+        "weak": plain(" ".join(filter(None, [params.get("veryweak", ""), params.get("weak", "")]))),
+        "resist": plain(" ".join(filter(None, [params.get("resistant", ""), params.get("veryresistant", "")]))),
+        "immune": plain(params.get("immune", "")),
+        "stagger": plain(params.get("stagger", "")),
+        "weakpoint": plain(params.get("weak point", "")),
+        "drops": drops,
+        "intro": "",
+    }
+
+
+def first_paragraph(text):
+    body = text
+    for _, b in find_templates(text, r"infobox[^|}\n]*|InfoboxTabber"):
+        body = body.replace(b, "")
+    body = re.sub(r"\{\{[^{}]*\}\}", "", body)
+    for para in body.split("\n"):
+        t = plain(para)
+        if len(t) > 40 and not t.startswith(("|", "{", "=", "*", "!")):
+            return t[:420]
+    return ""
+
+
+def image_urls(files, width):
+    out = {}
+    files = sorted({f for f in files if f})
+    for batch in chunks(files):
+        d = api(action="query", prop="imageinfo", iiprop="url", iiurlwidth=str(width), titles="|".join("File:" + f for f in batch))
+        norm = {n["to"]: n["from"] for n in d["query"].get("normalized", [])}
+        for p in d["query"]["pages"]:
+            ii = p.get("imageinfo")
+            if ii:
+                key = norm.get(p["title"], p["title"])[5:]
+                out[key] = ii[0].get("thumburl") or ii[0]["url"]
+        time.sleep(0.3)
+    return out
+
+
+def main():
+    print("listing pages…", file=sys.stderr)
+    item_pages = sorted({t for tpl in ITEM_TEMPLATES for t in embedded_in(tpl)})
+    mob_pages = embedded_in("Infobox creature")
+    bosses = set(t for t in api(action="query", list="categorymembers", cmtitle="Category:Bosses", cmlimit="500")["query"]["categorymembers"] for t in [t["title"]])
+    print(f"{len(item_pages)} item pages, {len(mob_pages)} creature pages", file=sys.stderr)
+
+    contents = page_contents(item_pages + mob_pages)
+    items, mobs, alias = [], [], {}
+
+    for page in item_pages:
+        if page not in contents:
+            continue
+        text, redirects = contents[page]
+        found = list(find_templates(text, r"infobox (?:item|weapon|armor|trinket)"))
+        for kind, body in found:
+            it = parse_item(split_params(body), page)
+            it["kind"] = kind.split()[-1].lower()
+            if len(found) == 1:
+                it["about"] = first_paragraph(text)
+                for r in redirects:
+                    alias.setdefault(r.lower(), it["name"].lower())
+            items.append(it)
+
+    for page in mob_pages:
+        if page not in contents:
+            continue
+        text, redirects = contents[page]
+        boxes = list(find_templates(text, r"infobox creature"))
+        if not boxes:
+            continue
+        m = parse_creature(split_params(boxes[0][1]), text, page)
+        m["boss"] = page in bosses
+        m["about"] = first_paragraph(text)
+        for r in redirects:
+            alias.setdefault(r.lower(), m["name"].lower())
+        mobs.append(m)
+
+    # de-duplicate items by name (some pages repeat one), keep the richest entry
+    by_name = {}
+    for it in items:
+        k = it["name"].lower()
+        if k not in by_name or len(json.dumps(it)) > len(json.dumps(by_name[k])):
+            by_name[k] = it
+    items = sorted(by_name.values(), key=lambda x: x["name"])
+    mobs = sorted({m["name"].lower(): m for m in mobs}.values(), key=lambda x: x["name"])
+
+    # biome names as the guide uses them; dungeons map to the biome they sit in
+    BIOME_FIX = {"Mountain": "Mountains", "Frost Cave": "Mountains", "Howling Caverns": "Mountains",
+                 "Smouldering Tombs": "Ashlands", "Sealed tower": "Ashlands", "Burial Chambers": "Black Forest",
+                 "Troll Cave": "Black Forest", "Sunken Crypt": "Swamp", "Infested Mine": "Mistlands"}
+    for m in mobs:
+        m["biomes"] = [BIOME_FIX.get(b, b) for b in m["biomes"] if b]
+
+    # stub items for things creatures drop or recipes need that have no item page (mostly trophies)
+    known = {i["name"].lower() for i in items}
+    def resolves(n):
+        k = n.lower(); k = alias.get(k, k)
+        return k in known or k.rstrip("s") in known
+    wanted = [d["item"] for m in mobs for d in m["drops"]] + [n for i in items for n, _ in i["mats"]]
+    for n in sorted(set(wanted)):
+        clean = re.sub(r"\s*\(item\)$", "", n).strip()
+        if n.upper() == "TBA" or resolves(n) or resolves(clean):
+            if clean != n and resolves(clean):
+                alias[n.lower()] = alias.get(clean.lower(), clean.lower())
+            continue
+        items.append({"name": clean[0].upper() + clean[1:], "page": n, "img": "", "desc": "", "kind": "stub",
+                      "type": "Trophy" if clean.lower().endswith("trophy") else "Material", "src": [], "usage": "",
+                      "weight": None, "stack": None, "tp": "", "mats": [], "stats": {}, "about": ""})
+        known.add(clean.lower())
+        if clean != n:
+            alias[n.lower()] = clean.lower()
+    items.sort(key=lambda x: x["name"])
+
+    print("resolving images…", file=sys.stderr)
+    def with_fallback(objs, width):
+        named = image_urls([o["img"] for o in objs], width)
+        # pages without an image field: try the usual "<Name>.png" file names
+        cands = {}
+        for o in objs:
+            if not named.get(o["img"]):
+                for c in (o["name"], o["page"], o["name"].capitalize(), o["page"].capitalize()):
+                    cands.setdefault(o["name"], []).append(c[0].upper() + c[1:] + ".png")
+        found = image_urls([f for fs in cands.values() for f in fs], width)
+        for o in objs:
+            url = named.get(o["img"]) or next((found[f] for f in cands.get(o["name"], []) if f in found), "")
+            o["img"] = url
+    with_fallback(items, 96)
+    with_fallback(mobs, 420)
+    icons = {i["img"]: i["img"] for i in items}
+    pics = {m["img"]: m["img"] for m in mobs}
+
+    used = set()
+    def uid(name):
+        s = slug(name) or "x"
+        base, n = s, 2
+        while s in used:
+            s = f"{base}-{n}"; n += 1
+        used.add(s)
+        return s
+
+    for it in items:
+        it["id"] = uid(it["name"]); it["icon"] = icons.get(it.pop("img"), "")
+    for m in mobs:
+        m["id"] = uid(m["name"]); m["pic"] = pics.get(m.pop("img"), "")
+
+    payload = {"built": time.strftime("%Y-%m-%d"), "source": "https://valheim.fandom.com", "items": items, "mobs": mobs, "alias": alias}
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text("/* Generated by tools/build_data.py from the Valheim Fandom wiki (CC BY-SA). Do not edit by hand. */\nwindow.VD=" +
+                   json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    print(f"wrote {OUT} — {len(items)} items, {len(mobs)} creatures, "
+          f"{sum(1 for i in items if i['icon'])} icons, {sum(1 for m in mobs if m['pic'])} creature pictures", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
