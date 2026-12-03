@@ -16,7 +16,7 @@ const mobByName  = new Map(VD.mobs.map(m => [norm(m.name), m]));
 const itemById   = new Map(VD.items.map(i => [i.id, i]));
 const mobById    = new Map(VD.mobs.map(m => [m.id, m]));
 function variants(n){
-  const k = norm(n).replace(/\s*\(.*?\)\s*/g,' ').trim(), out = [k];
+  const k = norm(n).replace(/\s*\(.*?\)\s*/g,' ').trim(), out = [norm(n).trim(), k];
   if (VD.alias[k]) out.push(norm(VD.alias[k]));
   if (k.endsWith('ves')) out.push(k.slice(0,-3)+'f');
   if (k.endsWith('ies')) out.push(k.slice(0,-3)+'y');
@@ -30,9 +30,10 @@ const itemUrl = i => `items.html?id=${encodeURIComponent(i.id)}`;
 const mobUrl  = m => `creatures.html?id=${encodeURIComponent(m.id)}`;
 const wikiUrl = page => `https://valheim.fandom.com/wiki/${encodeURIComponent(String(page).replace(/ /g,'_'))}`;
 
-const GROUPS = ['Materials','Food','Meads','Weapons','Armor & shields','Ammo','Tools','Trinkets','Seeds','Trophies'];
+const GROUPS = ['Materials','Food','Meads','Weapons','Armor & shields','Ammo','Tools','Trinkets','Seeds','Trophies','Crafting stations','Furniture','Building'];
 function itemGroup(i){
   const t = (i.type||'').toLowerCase(), k = i.kind;
+  if (k === 'structure') return t === 'crafting' ? 'Crafting stations' : t === 'furniture' || /^fire/i.test(i.stats?.comfort || '') ? 'Furniture' : 'Building';
   if (t === 'trophy') return 'Trophies';
   if (/mead/.test(t)) return 'Meads';
   if (/food|feast|fish/.test(t)) return 'Food';
@@ -72,7 +73,7 @@ function mobRow(m){
 /* ---------- header ---------- */
 function mountHeader({current, sub=''}){
   const h = document.getElementById('site');
-  const L = [['index.html','Journey','journey'],['guide.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['guide.html#faq','FAQ','faq'],['guide.html#play','Play with us','play']];
+  const L = [['index.html','Journey','journey'],['guide.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['base.html','Base','base'],['guide.html#faq','FAQ','faq'],['guide.html#play','Play with us','play']];
   h.innerHTML = `<div class="wrap bar1">
       <a class="brand" href="index.html">ᚠ Valheim Guide</a>
       <nav class="mainlinks" aria-label="Site">${L.map(([href,t,k]) => `<a href="${href}"${k===current?' class="cur" aria-current="page"':''}>${t}</a>`).join('')}</nav>
@@ -171,6 +172,10 @@ addEntries([
   ['Beekeeping','Farming','Queen bee, beehive, honey','farming.html#bees'],
   ['FAQ','Help','Frequently asked questions','guide.html#faq'],
   ['What to do next','Journey','Progress checklist: next goals, armor set and boss prep','index.html'],
+  ['Base progression','Base','What to build in each biome: upgrades, comfort, looks','base.html#path'],
+  ['Crafting station levels','Base','Workbench, Forge, Cauldron, Black forge and Galdr table upgrades','base.html#stations'],
+  ['Comfort calculator','Base','Work out your comfort and Rested time','base.html#comfort'],
+  ['Building styles','Base','Wood, stone, darkwood, black marble, Grausten, Ashwood','base.html#looks'],
 ].map(([name,kind,ctx,href]) => ({ name, kind, place:'Guide', ctx, href, boost:4 })));
 const known = name => !!(findItem(name) || findMob(name));
 

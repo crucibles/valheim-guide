@@ -156,6 +156,68 @@ def parse_item(params, page):
     }
 
 
+def mask_pipes(s):
+    """Hide the | inside {{templates}} and [[links]] so table cells can be split on the rest."""
+    out, depth = [], 0
+    i = 0
+    while i < len(s):
+        two = s[i:i + 2]
+        if two in ("{{", "[["):
+            depth += 1; out.append(two); i += 2; continue
+        if two in ("}}", "]]"):
+            depth = max(0, depth - 1); out.append(two); i += 2; continue
+        out.append("\x00" if s[i] == "|" and depth else s[i]); i += 1
+    return "".join(out)
+
+
+ITEMLINK_MAT = re.compile(r"\{\{\s*item link\s*\|\s*([^|}]+?)\s*\|\s*(\d+)\s*[|}]", re.I)
+ITEMLINK_X = re.compile(r"\{\{\s*item link\s*\|\s*([^|}]+?)\s*\}\}\s*[x×]\s*(\d+)", re.I)
+STATION_NAMES = ["Workbench", "Stonecutter", "Black Forge", "Artisan Table", "Galdr Table", "Forge"]
+
+
+def table_pieces(text, page, ptype):
+    """Pieces listed in the wikitables of group pages (Chairs, Wood Structures…)."""
+    low = text.lower()
+    hits = sorted((low.find("[[" + s.lower()), s) for s in STATION_NAMES if ("[[" + s.lower()) in low)
+    station = hits[0][1] if hits else ""
+    out = []
+    for table in re.findall(r"\{\|[\s\S]*?\n\|\}", text):
+        head = table.split("\n|-")[0]
+        cols = [plain(c).lower() for c in re.split(r"!!|\n!", mask_pipes(head)) if not c.lstrip().startswith(("{|", "|+"))]
+        cols = [c for c in cols if c]
+        for row in table.split("\n|-")[1:]:
+            body = row.split("\n|}")[0].strip()
+            m = re.match(r"\|\s*\{\{\s*item link\s*\|\s*([^|}]+)", body, re.I)
+            if not m:
+                continue
+            name = m.group(1).strip()
+            rest = body[m.end():]
+            mats = materials(rest) + [[a.strip(), int(b)] for a, b in ITEMLINK_MAT.findall(rest)] + [[a.strip(), int(b)] for a, b in ITEMLINK_X.findall(rest)]
+            if not mats:
+                continue
+            cells = [c.replace("\x00", "|") for c in re.split(r"\|\||\n\|", mask_pipes("\n" + body))]
+            cells = [c for c in cells if c.strip() != ""]
+            stats = {}
+            if "comfort" in cols and len(cells) == len(cols):
+                v = plain(cells[cols.index("comfort")])
+                if v and v[0].isdigit():
+                    stats["comfort"] = v.split()[0]
+            out.append({"name": name[0].upper() + name[1:], "page": page, "img": name + ".png", "desc": "", "type": ptype,
+                        "src": [station] if station else [], "usage": "", "weight": None, "stack": None, "tp": "",
+                        "mats": mats, "stats": stats, "kind": "structure", "about": ""})
+    return out
+
+
+def upgrade_order(text):
+    """Linked names in a station page's == Upgrades == section, in order."""
+    m = re.search(r"==\s*Upgrades\s*==([\s\S]*?)(?:\n==[^=]|$)", text)
+    seen = []
+    for l in links(m.group(1) if m else ""):
+        if l not in seen:
+            seen.append(l)
+    return seen
+
+
 def parse_creature(params, text, page):
     drops = []
     for _, body in find_templates(text, r"drop row"):
@@ -247,7 +309,17 @@ def main():
     bosses = set(t for t in api(action="query", list="categorymembers", cmtitle="Category:Bosses", cmlimit="500")["query"]["categorymembers"] for t in [t["title"]])
     print(f"{len(item_pages)} item pages, {len(mob_pages)} creature pages", file=sys.stderr)
 
-    contents = page_contents(item_pages + mob_pages + ["Comfort", "Building"])
+    # building pieces: single pages with an infobox, plus group pages that list pieces in tables
+    struct_pages = embedded_in("Infobox structure")
+    def members(cat):
+        return [m["title"] for m in api(action="query", list="categorymembers", cmtitle="Category:" + cat, cmlimit="500")["query"]["categorymembers"]]
+    furniture_cats = ["Furniture", "Grants Comfort", "Storage", "Seasonal Furniture", "Beds", "Fires"]
+    furniture = {t for c in furniture_cats for t in members(c)}
+    group_pages = sorted({t for c in furniture_cats + ["Building structures", "Roofs"] for t in members(c)
+                          if not t.startswith(("Category:", "User:")) and t not in struct_pages})
+    print(f"{len(struct_pages)} structure pages, {len(group_pages)} group pages", file=sys.stderr)
+
+    contents = page_contents(item_pages + mob_pages + struct_pages + group_pages + ["Comfort", "Building"])
     items, mobs, alias, sets = [], [], {}, []
 
     for page in item_pages:
@@ -266,6 +338,39 @@ def main():
         armor = [plain(split_params(b).get("title", "")) or page for k, b in found if k.lower().endswith("armor")]
         if armor:
             sets.append({"name": page, "look": gallery_first(text), "pieces": armor})
+
+    # building pieces (skip any whose name an inventory item already uses, and world objects you can't build)
+    item_names = {i["name"].lower() for i in items}
+    pieces = []
+    for page in struct_pages:
+        if page not in contents:
+            continue
+        text, redirects = contents[page]
+        found = list(find_templates(text, r"infobox[ _]structure"))
+        for _, body in found:
+            p = split_params(body)
+            it = parse_item(p, page)
+            it["kind"] = "structure"
+            if plain(p.get("comfort", "")):
+                it["stats"]["comfort"] = plain(p.get("comfort", ""))
+            it["about"] = first_paragraph(text) if len(found) == 1 else ""
+            pieces.append(it)
+            if len(found) == 1:
+                for r in redirects:
+                    alias.setdefault(r.lower(), it["name"].lower())
+    for page in group_pages:
+        if page in contents:
+            pieces += table_pieces(contents[page][0], page, "Furniture" if page in furniture else "Building")
+    seen_piece = set()
+    for it in pieces:
+        k = it["name"].lower()
+        if it["mats"] and k not in item_names and k not in seen_piece:
+            seen_piece.add(k); items.append(it)
+    stations = []
+    for st in ["Workbench", "Forge", "Black Forge", "Galdr Table", "Cauldron"]:
+        if st in contents:
+            ext = [n for n in upgrade_order(contents[st][0]) if n.lower() in seen_piece]
+            stations.append({"name": st, "ext": ext})
 
     for page in mob_pages:
         if page not in contents:
@@ -359,7 +464,7 @@ def main():
         m["id"] = uid(m["name"]); m["pic"] = pics.get(m.pop("img"), "")
 
     payload = {"built": time.strftime("%Y-%m-%d"), "source": "https://valheim.fandom.com", "items": items, "mobs": mobs, "alias": alias,
-               "sets": sets, "comfort": comfort, "baseShots": shots}
+               "sets": sets, "comfort": comfort, "baseShots": shots, "stations": stations}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("/* Generated by tools/build_data.py from the Valheim Fandom wiki (CC BY-SA). Do not edit by hand. */\nwindow.VD=" +
                    json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")

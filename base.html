@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base building · Valheim Guide</title>
+<meta name="description" content="Valheim base progression: what to build in each biome, every crafting station level, a comfort calculator and building styles from wood to Grausten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://static.wikia.nocookie.net">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=8">
+<style>
+  section.bs{margin:0 0 64px;scroll-margin-top:calc(var(--navh) + 60px)}
+  .fhero{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:260px;display:flex;align-items:flex-end;margin:26px 0 30px;background:#121418 center/cover}
+  .fhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,13,.05) 25%,rgba(10,11,13,.93))}
+  .fhero > div{position:relative;z-index:1;padding:26px 28px;width:100%}
+  .fhero .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .fhero h1{font-size:clamp(30px,5vw,48px);color:var(--gold2);margin:4px 0 6px}
+  .fhero p{margin:0;color:#d9d2c3;max-width:660px}
+  .hstats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:14px;color:#cfc8b8}
+  .hstats b{color:var(--gold2);font-size:18px}
+  .bar{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:12px;max-width:520px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .3s}
+
+  .bchip{display:inline-block;font-size:11.5px;letter-spacing:.04em;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 8px;white-space:nowrap}
+  .chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--text);text-decoration:none;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 3px;margin:2px 4px 2px 0}
+  .chip:hover{border-color:var(--gold)}
+  .chip .ic{width:24px;height:24px;border-radius:50%}
+
+  /* progression */
+  .tiers{display:flex;flex-direction:column;gap:12px}
+  details.tier{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);scroll-margin-top:calc(var(--navh) + 60px)}
+  details.tier[open]{border-color:rgba(215,166,74,.4)}
+  details.tier.done{opacity:.8}
+  .tier summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;padding:14px 18px}
+  .tier summary::-webkit-details-marker{display:none}
+  .tier .bn{font-family:Cinzel,serif;font-weight:800;font-size:22px;color:var(--c)}
+  .tier .when{color:var(--muted);font-size:13.5px}
+  .tier .meta{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);white-space:nowrap}
+  .tier .meta .cf{color:var(--gold2)}
+  .tier .meta .cnt{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+  .tier.done .meta .cnt{border-color:var(--gold);color:var(--gold2)}
+  .tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 18px 18px}
+  @media(max-width:900px){.tbody{grid-template-columns:1fr}}
+  .col h4{margin:4px 0 8px;font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .goal{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:8px;cursor:pointer}
+  .goal:hover{border-color:rgba(215,166,74,.5)}
+  .goal input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--gold)}
+  .goal .t{font-size:14px;color:#ddd6c7}
+  .goal.ok .t{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(163,157,144,.5)}
+  .goal .ch{margin-top:5px}
+  .goal .pl{color:var(--gold2);font-weight:600;font-size:12.5px;margin-left:4px}
+  .tools{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin:-6px 0 12px;font-size:13px;color:var(--muted)}
+  .tools button{font:inherit;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
+  .tools button:hover{color:var(--text);border-color:var(--gold)}
+  .tools button.sure{color:#ffb38a;border-color:var(--ember)}
+
+  /* stations */
+  .stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:14px}
+  @media(max-width:560px){.stations{grid-template-columns:1fr}}
+  .st h3{display:flex;gap:12px;align-items:center;text-transform:none;letter-spacing:0;font-size:20px;font-family:Cinzel,serif;color:var(--gold2)}
+  .st h3 .ic{width:46px;height:46px}
+  .st h3 a{color:inherit;text-decoration:none}
+  .st h3 small{font:500 13px Inter,sans-serif;color:var(--muted);margin-left:auto}
+  ol.lvls{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  ol.lvls li{display:grid;grid-template-columns:40px 36px 1fr auto;gap:4px 10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+  ol.lvls .lv{font-weight:700;color:var(--gold);font-size:12.5px}
+  ol.lvls .ic{width:36px;height:36px}
+  ol.lvls b a{color:var(--text);text-decoration:none;font-weight:600;font-size:14px}
+  ol.lvls b a:hover{color:var(--gold2)}
+  ol.lvls .lm{grid-column:3/-1;color:var(--muted);font-size:12.5px;margin-top:-2px}
+  ol.lvls .lm a{color:var(--muted)}
+
+  /* comfort calculator */
+  .calc{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  @media(max-width:900px){.calc{grid-template-columns:1fr}}
+  .cats{display:flex;flex-direction:column;gap:8px}
+  .cat{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  @media(max-width:560px){.cat{grid-template-columns:1fr}}
+  .cat h4{margin:0;font:600 14px Inter,sans-serif}
+  .cat h4 small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .opt{display:flex;flex-direction:column;align-items:center;gap:3px;width:74px;padding:5px 3px;text-align:center;font:11px/1.2 Inter,sans-serif;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+  .opt img{width:40px;height:40px;object-fit:contain}
+  .opt .v{color:var(--gold);font-weight:700}
+  .opt.none{justify-content:center;height:auto}
+  .opt[aria-pressed="true"]{border-color:var(--gold2);background:rgba(215,166,74,.14);color:var(--text)}
+  .opt:hover{border-color:var(--gold)}
+  .score{position:sticky;top:calc(var(--navh) + 64px);background:linear-gradient(180deg,rgba(215,166,74,.14),var(--panel) 60%);border:1px solid rgba(215,166,74,.45);border-radius:var(--radius);padding:18px 20px}
+  .score .big{font-family:Cinzel,serif;font-size:56px;font-weight:800;color:var(--gold2);line-height:1}
+  .score .min{font-size:18px;color:var(--text);margin-top:2px}
+  .score .note{margin-top:10px}
+  .score ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:#cfc8b8}
+  .score ul li{margin:3px 0}
+
+  /* looks */
+  .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .set{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .set h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--text)}
+  .set p{margin:0;color:#cfc8b8;font-size:13.5px}
+  .set .icons{display:flex;flex-wrap:wrap;gap:5px}
+  .set .icons .ic{width:38px;height:38px}
+  .set .icons a:hover .ic{border-color:var(--gold)}
+  .set .mk{font-size:12.5px;color:var(--muted)}
+  .set .more{font-size:13px;margin-top:auto}
+  .tips{columns:2 320px;column-gap:24px;margin:0;padding-left:18px;color:#cfc8b8}
+  .tips li{margin:0 0 8px;break-inside:avoid}
+</style>
+</head>
+<body>
+<header class="site" id="site"></header>
+<main class="wrap" id="main">
+  <div class="fhero" style="background-image:url('images/base.jpg')">
+    <div><div class="k">Base guide</div><h1>Build up your base</h1>
+      <p>What to build in each biome: station upgrades, comfort for a longer Rested buff, and better-looking materials. Tick things off as you go. Your ticks are saved in this browser.</p>
+      <div class="hstats" id="hstats"></div><div class="bar"><i id="bar"></i></div></div>
+  </div>
+
+  <section class="bs" id="path">
+    <h2 class="sec">Base progression</h2>
+    <p class="sub">One step per biome. Each step has three parts: <b>Upgrade</b> (stations and storage), <b>Comfort</b> (furniture that makes Rested last longer) and <b>Looks</b> (new building materials and decor). Click a piece to see its recipe and where to get the materials.</p>
+    <div class="tools"><span id="tcount"></span><button type="button" id="reset">Reset ticks</button></div>
+    <div class="tiers" id="tiers"></div>
+  </section>
+
+  <section class="bs" id="stations">
+    <h2 class="sec">Crafting station levels</h2>
+    <p class="sub">Each upgrade raises its station's level by one, which unlocks better recipes and item upgrades. Build them close to the station, under the same roof. The biome tag shows where you can first get all the materials.</p>
+    <div class="stations" id="stlist"></div>
+  </section>
+
+  <section class="bs" id="comfort">
+    <h2 class="sec">Comfort calculator</h2>
+    <p class="sub">Pick the best piece of each kind you have near your bed and fire. Only the best piece of each kind counts. Rested lasts 7 minutes plus 1 minute per comfort level, and a fire under a roof already gives you 3.</p>
+    <div class="calc"><div class="cats" id="cats"></div><div class="score" id="score"></div></div>
+  </section>
+
+  <section class="bs" id="looks">
+    <h2 class="sec">Building styles</h2>
+    <p class="sub">Every biome unlocks a new building material. Mix them: a stone base, wood-iron beams for the frame and a dark shingle roof is a classic look.</p>
+    <div class="sets" id="sets"></div>
+    <div class="card" style="margin-top:14px"><h3>Making it look good</h3>
+      <ul class="tips">
+        <li><b>Foundations first.</b> Build on a stone or log base so the hall sits level and floors never touch the ground.</li>
+        <li><b>Roofs matter.</b> Wood rots in the rain, so everything wooden needs a roof. Steep 45° roofs leave room for a loft.</li>
+        <li><b>Let the smoke out.</b> Fires indoors need a gap in the roof or a vent, or the smoke hurts you.</li>
+        <li><b>Hang your trophies</b> on Item stands and boss trophies over the fireplace. Armor stands show off old sets.</li>
+        <li><b>Light it warmly:</b> Sconces, Standing iron torches and braziers. Later, Dvergr and Lava lanterns add comfort too.</li>
+        <li><b>Colour</b> comes from Banners and Rugs, then Jute curtains in the Mistlands. Garlands and Fey lights fill gaps.</li>
+        <li><b>Defend it.</b> Sharp stakes, a ditch dug with a pickaxe, and gates keep raids out. Monsters don't spawn near workbenches.</li>
+        <li><b>Use a Ward</b> on shared servers so only your group can open doors and chests.</li>
+      </ul></div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><b>Fan-made guide.</b> Not affiliated with Iron Gate AB or Coffee Stain Publishing. Piece data and icons come from the <a href="https://valheim.fandom.com">Valheim Fandom wiki</a> (text under CC BY-SA); game art © Iron Gate Studio.</p>
+</div></footer>
+<a class="top" href="#" aria-label="Back to top">↑</a>
+
+<script src="assets/data.js?v=7"></script>
+<script src="assets/common.js?v=8"></script>
+<script>
+const {VD, esc, norm, findItem, itemUrl, icon, BIOME_COLOR} = VG;
+const BIOME = ['Meadows','Black Forest','Swamp','Mountains','Plains','Mistlands','Ashlands','Deep North'];
+const bchip = b => `<span class="bchip" style="--c:${BIOME_COLOR[BIOME[b]]}">${BIOME[b]}</span>`;
+const matsText = it => (it.mats || []).map(([n,q]) => `${q} ${n}`).join(', ');
+const chip = n => { const it = findItem(n);
+  return it ? `<a class="chip" href="${itemUrl(it)}" title="${esc(matsText(it))}">${icon(it,24)}<span>${esc(it.name)}</span></a>` : `<span class="chip"><span>${esc(n)}</span></span>`; };
+
+/* comfort value of each piece, from the wiki's comfort table */
+const COMFORT = new Map();
+(VD.comfort || []).forEach(r => r.pieces.forEach(p => COMFORT.set(norm(p.name), {cat:r.cat, v:r.value})));
+
+/* ---------- base progression: [id, text, pieces] per part. Never rename ids. ---------- */
+const TIERS = [
+  {b:0, when:'Day one, before Eikthyr',
+   up:[['m-wb','Build a Workbench, then raise it to level 3 with a Chopping block and a Tanning rack.',['Workbench','Chopping block','Tanning rack']],
+       ['m-fire','Put a Campfire and a Bed under a roof. Leave a gap in the roof for smoke.',['Campfire','Bed']],
+       ['m-store','Chests for your stone, wood and hides, and a Cooking station over the fire.',['Chest','Cooking Station']]],
+   comfort:[['m-rug','Lay a Deer rug by the bed.',['Deer rug']]],
+   looks:[['m-hall','A small wooden hall: walls, a door and a steep thatch roof.',['Wood wall','Wood door','Thatch roof 45°']],
+          ['m-torch','Standing wood torches outside so you can find home at night.',['Standing wood torch']]]},
+  {b:1, when:'After Eikthyr, before The Elder',
+   up:[['bf-forge','Build a Forge and raise it to level 3 with a Forge cooler and Anvils.',['Forge','Forge cooler','Anvils']],
+       ['bf-adze','Workbench level 4: add the Adze.',['Adze']],
+       ['bf-smelt','A Smelter for copper and tin, and a Charcoal kiln to turn wood into coal.',['Smelter','Charcoal Kiln']],
+       ['bf-caul','A Cauldron over the fire for better food, and a Portal to get home fast.',['Cauldron','Portal']]],
+   comfort:[['bf-seat','A Chair and a Table.',['Chair','Table']],
+            ['bf-banner','Hang a Banner and a Flower garland.',['Blue banner','Flower Garland']],
+            ['bf-rug','Upgrade to a Bearskin rug (+2).',['Bearskin rug']],
+            ['bf-stand','Hang your trophies on Item stands.',['Item stand (vertical)']]],
+   looks:[['bf-log','Corewood log beams and poles for a taller, sturdier frame.',['Log beam 2m','Log pole 4m']],
+          ['bf-stakes','A ring of Sharp stakes and a Roundpole fence around the base.',['Sharp stakes','Roundpole fence']],
+          ['bf-sconce','Sconces on the walls for light.',['Sconce']]]},
+  {b:2, when:'After The Elder, before Bonemass',
+   up:[['s-forge','Forge to level 7: Smith\'s anvil, Forge toolrack, Forge bellows and a Grinding wheel.',['Smith\'s anvil','Forge toolrack','Forge bellows','Grinding wheel']],
+       ['s-cutter','A Stonecutter for stone building.',['Stonecutter']],
+       ['s-mead','A Mead ketill and a Fermenter for meads.',['Mead Ketill','Fermenter']],
+       ['s-kitchen','Cauldron level 2 with a Spice rack, plus an Iron cooking station.',['Spice rack','Iron Cooking Station']],
+       ['s-chest','Reinforced chests: twice the space.',['Reinforced chest']]],
+   comfort:[['s-hearth','Swap the campfire for a stone Hearth (+2).',['Hearth']],
+            ['s-throne','A Raven throne (+3).',['Raven throne']],
+            ['s-armor','An Armor stand to show off your old sets.',['Armor stand']]],
+   looks:[['s-stone','Stone walls and floors for a solid ground floor.',['Stone wall 4x2','Stone floor 2x2','Stone arch']],
+          ['s-iron','Wood iron beams and poles for wide halls, and an Iron gate.',['Wood iron beam','Wood iron pole','Iron gate']],
+          ['s-light','Standing iron torches and a Hanging brazier.',['Standing iron torch','Hanging brazier']]]},
+  {b:3, when:'After Bonemass, before Moder',
+   up:[['mo-shelf','Workbench level 5: add the Tool shelf.',['Tool shelf']],
+       ['mo-butcher','Cauldron level 3: Butcher\'s table.',['Butcher\'s table']],
+       ['mo-artisan','After Moder: an Artisan table, needed for the Plains stations.',['Artisan table']]],
+   comfort:[['mo-bed','Sleep in a Dragon bed (+2).',['Dragon bed']],
+            ['mo-rug','A Wolf rug (+2).',['Wolf rug']]],
+   looks:[['mo-glass','Crystal walls for windows.',['Crystal wall 1x1']],
+          ['mo-throne','A Stone throne for the hall.',['Stone throne']],
+          ['mo-brazier','Standing braziers by the door.',['Standing brazier']]]},
+  {b:4, when:'After Moder, before Yagluth',
+   up:[['p-smelt','A Blast furnace for black metal.',['Blast Furnace']],
+       ['p-food','A Windmill for flour, a Stone oven for bread and pies, and Cauldron level 4 with Pots and pans.',['Windmill','Stone Oven','Pots and pans']],
+       ['p-spin','A Spinning wheel for linen.',['Spinning Wheel']],
+       ['p-chest','Black metal chests: the biggest storage.',['Black metal chest']]],
+   comfort:[['p-table','A Round table or Long heavy table (+2).',['Round table','Long heavy table']],
+            ['p-tub','A Hot tub (+2).',['Hot tub']]],
+   looks:[['p-dark','Darkwood beams with a Shingle roof.',['Darkwood beam 2m','Shingle roof 45°','Carved darkwood divider']],
+          ['p-rug','A Lox rug and Darkwood chairs.',['Lox rug','Darkwood chair']],
+          ['p-adorn','A Wood dragon adornment over the door.',['Wood dragon adornment']]]},
+  {b:5, when:'After Yagluth, before The Queen',
+   up:[['mi-bforge','A Black forge with a Black forge cooler and a Vice.',['Black forge','Black forge cooler','Vice']],
+       ['mi-galdr','A Galdr table with a Rune table and Unfading candles, for magic.',['Galdr table','Rune table','Unfading Candles']],
+       ['mi-eitr','An Eitr refinery and a Sap extractor.',['Eitr refinery','Sap extractor']],
+       ['mi-mortar','Cauldron level 5: Mortar and pestle.',['Mortar and pestle']]],
+   comfort:[['mi-jute','Jute curtains or drapes (+2).',['Red Jute Curtain','Blue Jute Drapes']],
+            ['mi-lantern','A Dvergr lantern.',['Dvergr Lantern']]],
+   looks:[['mi-marble','Black marble columns, arches and floors.',['Black marble column, wide','Black marble arch','Black marble floor']],
+          ['mi-wisp','Wisp torches and a Wisp fountain.',['Wisp torch','Wisp fountain']],
+          ['mi-dvergr','A Dvergr spiral staircase and a Hexagonal gate.',['Dvergr Spiral Staircase Left','Hexagonal Gate']]]},
+  {b:6, when:'After The Queen, before Fader',
+   up:[['a-cut','Black forge upgrades: Metal cutter and Gem cutter.',['Metal cutter','Gem cutter']],
+       ['a-wreath','Galdr table level 4: Feathery wreath.',['Feathery Wreath']],
+       ['a-roll','Cauldron level 6: Rolling pins and cutting boards.',['Rolling pins and cutting boards']],
+       ['a-shield','A Shield generator to protect the base.',['Shield generator']]],
+   comfort:[['a-lava','A Lava lantern (+2).',['Lava Lantern']],
+            ['a-skel','An Asksvin skeleton on display.',['Asksvin Skeleton']]],
+   looks:[['a-graus','Grausten walls, windows and roofs.',['Grausten wall 4x2','Grausten window 2x2','Grausten roof']],
+          ['a-ash','Ashwood walls and decorative windows.',['Ashwood wall','Ashwood decorative window','Ashwood door']],
+          ['a-flame','Flametal pillars and a Flametal gate.',['Flametal pillar','Flametal gate']]]},
+  {b:7, when:'After Fader',
+   up:[['dn-apron','Black forge: Smith\'s aprons.',['Smith\'s Aprons']]],
+   comfort:[], looks:[]},
+];
+const KEY = 'vg-base-v1';
+let done = {}; try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+const parts = t => [...t.up, ...t.comfort, ...t.looks];
+
+function comfortAt(k){
+  const best = {};
+  TIERS.slice(0, k + 1).forEach(t => t.comfort.concat(t.up).forEach(([, , ns]) => ns.forEach(n => {
+    const c = COMFORT.get(norm(n)); if (c && (best[c.cat] || 0) < c.v) best[c.cat] = c.v; })));
+  return 2 + Object.values(best).reduce((a, b) => a + b, 0);
+}
+function goalHTML([id, text, ns]){
+  const plus = ns.map(n => COMFORT.get(norm(n))).filter(Boolean).reduce((m, c) => Math.max(m, c.v), 0);
+  return `<label class="goal${done[id] ? ' ok' : ''}"><input type="checkbox" data-id="${id}"${done[id] ? ' checked' : ''}><div>
+    <div class="t">${esc(text)}${plus ? `<span class="pl">+${plus} comfort</span>` : ''}</div><div class="ch">${ns.map(chip).join('')}</div></div></label>`;
+}
+function renderTiers(){
+  const first = TIERS.findIndex(t => parts(t).some(([id]) => !done[id]));
+  document.getElementById('tiers').innerHTML = TIERS.map((t, k) => {
+    const all = parts(t), got = all.filter(([id]) => done[id]).length, cf = comfortAt(k);
+    return `<details class="tier${got === all.length ? ' done' : ''}" id="tier-${k}" style="--c:${BIOME_COLOR[BIOME[t.b]]}"${k === first ? ' open' : ''}>
+      <summary><span class="bn">${BIOME[t.b]}</span><span class="when">${esc(t.when)}</span>
+        <span class="meta"><span class="cf" title="Comfort if you build everything up to here">Comfort ${cf} · ${7 + cf} min Rested</span><span class="cnt">${got}/${all.length}</span></span></summary>
+      <div class="tbody">
+        <div class="col"><h4>Upgrade</h4>${t.up.map(goalHTML).join('') || '<p class="note">Nothing new.</p>'}</div>
+        <div class="col"><h4>Comfort</h4>${t.comfort.map(goalHTML).join('') || '<p class="note">Your room is already maxed out.</p>'}</div>
+        <div class="col"><h4>Looks</h4>${t.looks.map(goalHTML).join('') || '<p class="note">Nothing new.</p>'}</div>
+      </div></details>`;
+  }).join('');
+  stats();
+}
+function stats(){
+  const all = TIERS.flatMap(parts), got = all.filter(([id]) => done[id]).length;
+  const best = {};
+  all.filter(([id]) => done[id]).forEach(([, , ns]) => ns.forEach(n => { const c = COMFORT.get(norm(n)); if (c && (best[c.cat] || 0) < c.v) best[c.cat] = c.v; }));
+  const cf = 2 + Object.values(best).reduce((a, b) => a + b, 0);
+  document.getElementById('hstats').innerHTML = `<span><b>${got}</b> of ${all.length} base goals</span><span>Comfort from ticked pieces: <b>${cf}</b> (${7 + cf} min Rested)</span>`;
+  document.getElementById('bar').style.width = `${Math.round(got / all.length * 100)}%`;
+  document.getElementById('tcount').textContent = `${got}/${all.length} done`;
+}
+document.getElementById('tiers').addEventListener('change', e => {
+  const id = e.target.dataset.id; if (!id) return;
+  e.target.checked ? done[id] = true : delete done[id]; save();
+  e.target.closest('.goal').classList.toggle('ok', e.target.checked);
+  const d = e.target.closest('details'), k = +d.id.slice(5), all = parts(TIERS[k]), got = all.filter(([g]) => done[g]).length;
+  d.querySelector('.cnt').textContent = `${got}/${all.length}`; d.classList.toggle('done', got === all.length);
+  stats();
+});
+const reset = document.getElementById('reset');
+reset.addEventListener('click', () => {
+  if (!reset.classList.contains('sure')) { reset.classList.add('sure'); reset.textContent = 'Click again to clear'; setTimeout(() => { reset.classList.remove('sure'); reset.textContent = 'Reset ticks'; }, 3000); return; }
+  done = {}; save(); reset.classList.remove('sure'); reset.textContent = 'Reset ticks'; renderTiers();
+});
+
+/* ---------- station levels ---------- */
+const TIER_OF = {'workbench':0,'chopping block':0,'tanning rack':0,'adze':1,'tool shelf':3,
+  'forge':1,'forge cooler':1,'anvils':1,"smith's anvil":2,'forge toolrack':2,'forge bellows':2,'grinding wheel':2,
+  'cauldron':1,'spice rack':2,"butcher's table":3,'pots and pans':4,'mortar and pestle':5,'rolling pins and cutting boards':6,
+  'black forge':5,'black forge cooler':5,'vice':5,'metal cutter':6,'gem cutter':6,"smith's aprons":7,
+  'galdr table':5,'rune table':5,'unfading candles':5,'feathery wreath':6};
+const tierOf = it => TIER_OF[norm(it.name)] ?? 9;
+const matLinks = it => (it.mats || []).map(([n, q]) => { const x = findItem(n); return `${q} ${x ? `<a href="${itemUrl(x)}">${esc(x.name)}</a>` : esc(n)}`; }).join(', ');
+document.getElementById('stlist').innerHTML = (VD.stations || []).map(st => {
+  const base = findItem(st.name); if (!base) return '';
+  const ext = st.ext.map(findItem).filter(Boolean).map((it, n) => [it, n]).sort((a, b) => tierOf(a[0]) - tierOf(b[0]) || a[1] - b[1]).map(x => x[0]);
+  const levels = [base, ...ext];
+  return `<div class="card st" id="st-${base.id}"><h3><a href="${itemUrl(base)}">${icon(base,46)}</a><a href="${itemUrl(base)}">${esc(base.name)}</a><small>max level ${levels.length}</small></h3>
+    <ol class="lvls">${levels.map((it, n) => `<li><span class="lv">Lv ${n + 1}</span><a href="${itemUrl(it)}">${icon(it,36)}</a><b><a href="${itemUrl(it)}">${esc(it.name)}</a></b>${tierOf(it) <= 7 ? bchip(tierOf(it)) : '<span></span>'}
+      <span class="lm">${n ? '' : 'The station itself: '}${matLinks(it)}</span></li>`).join('')}</ol></div>`;
+}).join('');
+
+/* ---------- comfort calculator ---------- */
+const CKEY = 'vg-comfort-v1';
+let picked = {}; try { picked = JSON.parse(localStorage.getItem(CKEY)) || {}; } catch (e) {}
+const cats = [];
+(VD.comfort || []).forEach(r => { let c = cats.find(x => x.cat === r.cat); if (!c) cats.push(c = {cat:r.cat, opts:[]}); r.pieces.forEach(p => c.opts.push({...p, v:r.value})); });
+cats.forEach(c => c.opts.sort((a, b) => a.v - b.v));
+const SEASONAL = /maypole|yule tree/i;
+function renderCalc(){
+  document.getElementById('cats').innerHTML = cats.map((c, k) => {
+    const top = Math.max(...c.opts.map(o => o.v));
+    return `<div class="cat"><h4>${esc(c.cat)}<small>up to +${top}${SEASONAL.test(c.cat) ? ' · seasonal' : ''}</small></h4><div class="opts">
+      <button type="button" class="opt none" data-k="${k}" data-p="" aria-pressed="${!picked[c.cat]}">None</button>
+      ${c.opts.map(o => `<button type="button" class="opt" data-k="${k}" data-p="${esc(o.name)}" aria-pressed="${picked[c.cat] === o.name}" title="${esc(o.name)}">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${esc(o.name)}</span><span class="v">+${o.v}</span></button>`).join('')}
+    </div></div>`;
+  }).join('');
+  score();
+}
+function score(){
+  let sum = 0; const tips = [];
+  cats.forEach(c => {
+    const cur = c.opts.find(o => o.name === picked[c.cat]), v = cur ? cur.v : 0, top = Math.max(...c.opts.map(o => o.v));
+    sum += v;
+    if (v < top && !SEASONAL.test(c.cat)) { const nx = c.opts.find(o => o.v === top); tips.push([top - v, `${c.cat}: ${nx.name} (+${top - v})`]); }
+  });
+  const cf = 2 + sum;
+  tips.sort((a, b) => b[0] - a[0]);
+  document.getElementById('score').innerHTML = `<div class="note" style="margin:0 0 4px">Your comfort</div><div class="big">${cf}</div>
+    <div class="min">${7 + cf} minutes of Rested</div>
+    <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100, Math.round(cf / 24 * 100))}%"></i></div>
+    ${tips.length ? `<p class="note">Biggest gains left:</p><ul>${tips.slice(0, 5).map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="note">Maxed out! A Maypole or Yule tree adds a little more in season.</p>'}
+    <p class="note">Includes 1 base comfort and 1 for being under a roof. Build everything within about 10 m of where you rest.</p>`;
+}
+document.getElementById('cats').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  const c = cats[+b.dataset.k];
+  b.dataset.p ? picked[c.cat] = b.dataset.p : delete picked[c.cat];
+  try { localStorage.setItem(CKEY, JSON.stringify(picked)); } catch (e) {}
+  b.parentElement.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b));
+  score();
+});
+
+/* ---------- building styles ---------- */
+const STYLES = [
+  ['Wood Structures', 0, 'Cheap and quick to build. Rots in the rain, so keep it under a roof.', 'Wood'],
+  ['Thatch Roofs', 0, 'The first roof. Steep 45° pieces give a classic longhouse shape.', 'Thatch'],
+  ['Log Structures', 1, 'Corewood logs: thick beams and poles that hold up bigger buildings.', 'Log'],
+  ['Stone Structures', 2, 'Built at the Stonecutter. Great for foundations, walls and fireplaces.', 'Stone'],
+  ['Wood Iron Structures', 2, 'Iron-banded beams carry weight much further. The backbone of a big hall.', 'Wood iron'],
+  ['Cage Structures', 2, 'Iron cage walls and floors, for animal pens or a dungeon look.', 'Cage'],
+  ['Darkwood Structures', 4, 'Tarred, dark beams and carved dividers.', 'Darkwood'],
+  ['Shingle Roofs', 4, 'Dark tarred shingles: the roof most builders end up using.', 'Shingle'],
+  ['Black Marble Structures', 5, 'Dvergr stone: columns, arches, cornices and spires.', 'Black marble'],
+  ['Dvergr Wood Structures', 5, 'Spiral staircases and the Hexagonal gate.', 'Dvergr'],
+  ['Grausten Structures', 6, 'Dark Ashlands stone with big arched windows.', 'Grausten'],
+  ['Grausten Roofs', 6, 'Heavy stone roofs, curved or straight.', 'Grausten roof'],
+  ['Ashwood Structures', 6, 'Fire-proof wood with decorative walls and windows.', 'Ashwood'],
+  ['Flametal Structures', 6, 'Flametal pillars, beams and gates.', 'Flametal'],
+];
+const pieces = VD.items.filter(i => i.kind === 'structure');
+document.getElementById('sets').innerHTML = STYLES.map(([page, b, blurb, q]) => {
+  const ps = pieces.filter(i => i.page === page); if (!ps.length) return '';
+  const mats = [...new Set(ps.flatMap(i => i.mats.map(([n]) => n)))];
+  return `<div class="set"><h3>${esc(page.replace(/ Structures$/, ''))}${bchip(b)}</h3><p>${esc(blurb)}</p>
+    <div class="icons">${ps.slice(0, 12).map(i => `<a href="${itemUrl(i)}" title="${esc(i.name)}: ${esc(matsText(i))}">${icon(i,38)}</a>`).join('')}</div>
+    <div class="mk">Made from: ${mats.map(n => { const x = findItem(n); return x ? `<a href="${itemUrl(x)}">${esc(x.name)}</a>` : esc(n); }).join(', ')}${ps[0].src[0] ? ` · near a ${esc(ps[0].src[0].toLowerCase())}` : ''}</div>
+    <a class="more" href="items.html?group=Building&q=${encodeURIComponent(q)}">All ${ps.length} pieces →</a></div>`;
+}).join('');
+
+/* ---------- header, sub-nav, search ---------- */
+const NAV = [['path','Progression'],['stations','Station levels'],['comfort','Comfort'],['looks','Building styles']];
+VG.mountHeader({ current:'base', sub:`<nav class="pills" id="nav" aria-label="Sections">${NAV.map(([id,t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>` });
+VG.initSearch();
+renderTiers(); renderCalc();
+VG.trackSections(document.getElementById('nav'), document.querySelectorAll('section.bs'));
+if (location.hash && document.querySelector(location.hash)) setTimeout(() => document.querySelector(location.hash).scrollIntoView(), 60);
+</script>
+</body>
+</html>

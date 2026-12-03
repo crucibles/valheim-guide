@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=6">
+<link rel="stylesheet" href="assets/site.css?v=8">
 <style>
   .gl-list{display:flex;flex-direction:column;gap:8px}
   .gl-row{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -59,6 +59,16 @@
   .pi.alt .ic{width:28px;height:28px}
   .pi.me span{color:var(--gold2);font-weight:600}
   .pi:hover span{color:var(--gold2)}
+  ol.lvls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  ol.lvls li{display:grid;grid-template-columns:48px minmax(170px,auto) auto 1fr;gap:6px 12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+  ol.lvls li.me{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+  ol.lvls .lv{font-weight:700;color:var(--gold);font-size:13px}
+  ol.lvls li > a{display:flex;gap:10px;align-items:center;color:var(--text);text-decoration:none}
+  ol.lvls li > a:hover b{color:var(--gold2)}
+  ol.lvls .ic{width:40px;height:40px}
+  ol.lvls .lm{color:var(--muted);font-size:13px}
+  ol.lvls .lm .ic{width:22px;height:22px;display:inline-grid;vertical-align:middle;margin-right:3px;border-radius:6px}
+  @media(max-width:640px){ol.lvls li{grid-template-columns:44px 1fr}ol.lvls .lm{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -69,8 +79,8 @@
 </div></footer>
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
-<script src="assets/data.js?v=6"></script>
-<script src="assets/common.js?v=7"></script>
+<script src="assets/data.js?v=7"></script>
+<script src="assets/common.js?v=8"></script>
 <script>
 const {VD, esc, norm, GROUPS, itemGroup, findItem, findMob, itemById, itemUrl, mobUrl, wikiUrl, icon, portrait, rank, entry} = VG;
 VG.mountHeader({current:'items'});
@@ -122,6 +132,7 @@ function showList(){
     draw();
   });
   fEl.addEventListener('input', draw);
+  if (params.get('q')) fEl.value = params.get('q');
   draw();
 }
 
@@ -177,6 +188,8 @@ const GATHER = {
   'magecap':['Pick by hand in the Mistlands, or plant them with a Cultivator.',['Cultivator']],
   'sap':['Build a Sap extractor on an Ancient root in the Mistlands.',[]],
   'grausten':['Break Grausten rocks in the Ashlands with a pickaxe.',[]],
+  'surtling core':['Kill Surtlings around the fire geysers in the Swamp, or loot them from Burial chambers in the Black Forest.',[]],
+  'iron nails':['Craft them at the Forge from Iron.',[]],
   'flametal ore':['Mine Flametal ore veins in the Ashlands. Bring a Black metal pickaxe.',['Black Metal Pickaxe']],
   'ashwood':['Chop the scorched Ashwood trees in the Ashlands. Bring a Black metal axe.',['Black metal axe']],
   'vineberry cluster':['Pick by hand in the Ashlands, or plant Vineberry seeds with a Cultivator.',['Cultivator']],
@@ -215,7 +228,9 @@ function toolChip(n){
 function gatherRow({it, n, q}){
   const g = GATHER[norm(n)] || (it && GATHER[norm(it.name)]);
   const mobs = it ? (droppedBy.get(it.id) || []).map(({m}) => m) : [];
-  const src = (it?.src || []).filter(s => !mobs.some(m => norm(m.name) === norm(s)));
+  /* drop creatures already listed, and pieces that use this item rather than give it */
+  const src = (it?.src || []).filter(s => !mobs.some(m => norm(m.name) === norm(s)) &&
+    !(findItem(s)?.mats || []).some(([n]) => findItem(n) === it));
   const parts = [];
   if (src.length) parts.push(`Found: ${src.slice(0,4).map(linkName).join(', ')}`);
   if (mobs.length) parts.push(`Dropped by: ${mobs.slice(0,4).map(m => `<a href="${mobUrl(m)}">${esc(m.name)}</a>`).join(', ')}${mobs.length > 4 ? ` +${mobs.length-4} more` : ''}`);
@@ -227,11 +242,53 @@ function gatherRow({it, n, q}){
     ${g && g[1].length ? `<div class="tools">${g[1].map(toolChip).join('')}</div>` : ''}
   </div></div>`;
 }
+/* building pieces are placed with the Hammer near one of these */
+const BUILD_NEAR = ['Workbench','Stonecutter','Black forge','Forge','Artisan table','Galdr table'];
+const buildNear = it => BUILD_NEAR.find(b => (it.src || []).some(s => norm(s) === norm(b))) || '';
 function stepRow({it, q}, last){
-  const at = it.src?.[0] || '', verb = VERB[at] || 'Craft';
+  const piece = it.kind === 'structure', near = piece ? buildNear(it) : '';
+  const at = piece ? near : it.src?.[0] || '', verb = piece ? 'Build' : VERB[at] || 'Craft';
   const from = it.mats.map(([n,mq]) => { const s = findItem(n); return `${mq*q} ${s ? `<a href="${itemUrl(s)}">${esc(s.name)}</a>` : esc(n)}`; }).join(' + ');
   const yieldNote = at === 'Fermenter' ? ' <small>(one batch makes 6)</small>' : '';
-  return `<li${last ? ' class="last"' : ''}>${icon(it,34)}<div>${verb} <b>${last ? '' : q + ' '}<a href="${itemUrl(it)}">${esc(it.name)}</a></b>${at ? ` at <span class="at">${esc(at)}</span>` : ''}${yieldNote}<br><small>from ${from}</small></div></li>`;
+  const where = piece ? ` with the <a href="${itemUrl(findItem('Hammer') || {id:'hammer'})}">Hammer</a>${near ? ` near a <span class="at">${esc(near)}</span>` : ''}`
+    : at ? ` at <span class="at">${esc(at)}</span>` : '';
+  return `<li${last ? ' class="last"' : ''}>${icon(it,34)}<div>${verb} <b>${last ? '' : q + ' '}<a href="${itemUrl(it)}">${esc(it.name)}</a></b>${where}${yieldNote}<br><small>from ${from}</small></div></li>`;
+}
+
+/* How a recipe shows up in game: you must have picked up every material once, and be near the station. */
+function unlockNote(i){
+  const mats = i.mats.map(([n]) => { const x = findItem(n); return x ? `<a href="${itemUrl(x)}">${esc(x.name)}</a>` : esc(n); });
+  const list = mats.length > 1 ? `${mats.slice(0, -1).join(', ')} and ${mats.at(-1)}` : mats[0];
+  if (i.kind === 'structure') {
+    const near = buildNear(i), hammer = findItem('Hammer');
+    return `<p class="note"><b>How to build:</b> equip the ${hammer ? `<a href="${itemUrl(hammer)}">Hammer</a>` : 'Hammer'} and right-click to open the build menu${near ? `, standing near a ${linkName(near)}` : ''}. <b>Unlocks</b> once you have picked up ${list} at least once.</p>`;
+  }
+  const at = (i.src || []).filter(s => !/menu|inventory/i.test(s));
+  return `<p class="note"><b>Craft at:</b> ${at.length ? at.map(linkName).join(' or ') : 'your inventory crafting menu'}${i.stats?.['crafting level'] && +i.stats['crafting level'] > 1 ? ` (level ${esc(i.stats['crafting level'])})` : ''}. <b>Unlocks</b> once you have picked up ${list} at least once${at.length ? ` and built the ${esc(at[0].toLowerCase())}` : ''}.</p>`;
+}
+
+/* ---------- crafting station levels ---------- */
+const STATION_BIOME = {'Workbench':0,'Chopping block':0,'Tanning rack':0,'Adze':1,'Tool shelf':3,
+  'Forge':1,'Forge cooler':1,'Anvils':1,'Smith\'s anvil':2,'Forge toolrack':2,'Forge bellows':2,'Grinding wheel':2,
+  'Cauldron':1,'Spice rack':2,'Butcher\'s table':3,'Pots and pans':4,'Mortar and pestle':5,'Rolling pins and cutting boards':6,
+  'Black forge':5,'Smith\'s aprons':7,'Black forge cooler':5,'Vice':5,'Metal cutter':6,'Gem cutter':6,
+  'Galdr table':5,'Rune table':5,'Unfading candles':5,'Feathery wreath':6};
+const stationTier = it => { const e = Object.entries(STATION_BIOME).find(([k]) => norm(k) === norm(it.name)); return e ? e[1] : 9; };
+function stationOf(i){
+  return (VD.stations || []).find(s => norm(s.name) === norm(i.name) || s.ext.some(e => norm(e) === norm(i.name)));
+}
+function stationCard(i){
+  const st = stationOf(i); if (!st) return '';
+  const base = findItem(st.name);
+  const ext = st.ext.map(findItem).filter(Boolean).map((it, n) => [it, n]).sort((a, b) => stationTier(a[0]) - stationTier(b[0]) || a[1] - b[1]).map(x => x[0]);
+  const levels = [base, ...ext].filter(Boolean);
+  const bchip = it => { const b = stationTier(it); return b > 7 ? '' : biomeChip(b); };
+  return `<div class="card" id="levels"><h3>${esc(base ? base.name : st.name)} levels <span class="count">· ${levels.length} levels</span></h3>
+    <p class="note" style="margin:0 0 12px">Build each upgrade close to the ${esc(st.name.toLowerCase())}, under the same roof. Each one raises its level by one and unlocks better recipes and item upgrades.</p>
+    <ol class="lvls">${levels.map((it, n) => `<li class="${it === i ? 'me' : ''}"><span class="lv">Lv ${n + 1}</span>
+      <a href="${itemUrl(it)}">${icon(it,40)}<b>${esc(it.name)}</b></a>${bchip(it)}
+      <span class="lm">${it.mats.map(([m,q]) => { const x = findItem(m); return `${x ? `<a href="${itemUrl(x)}" title="${esc(x.name)}">${icon(x,22)}</a>` : ''}${q} ${x ? esc(x.name) : esc(m)}`; }).join(', ')}</span></li>`).join('')}</ol>
+    <p class="note">The biome is where you can first get every material. See the <a href="base.html#stations">Base page</a> for all stations side by side.</p></div>`;
 }
 function collectCard(i){
   if (!isCraft(i)) return '';
@@ -339,11 +396,12 @@ function showItem(i){
     <div class="detail">
       <div class="stack">
         ${i.about ? `<div class="card"><p>${esc(i.about)}</p></div>` : ''}
-        ${upgradeCard(i)}
         ${i.mats?.length ? `<div class="card"><h3>Recipe${st['crafting level'] ? ` <span class="count">· station level ${esc(st['crafting level'])}</span>` : ''}</h3><div class="mats">${i.mats.map(([n,q]) => {
           const it = findItem(n); return it ? `<a class="mat" href="${itemUrl(it)}">${icon(it,38)}<div><b>${esc(it.name)}</b><small>× ${q}</small></div></a>`
             : `<div class="mat">${icon({name:n},38)}<div><b>${esc(n)}</b><small>× ${q}</small></div></div>`; }).join('')}</div>
-          ${i.src?.length ? `<p class="note">Craft at: ${i.src.map(linkName).join(', ')}</p>` : ''}</div>` : ''}
+          ${unlockNote(i)}</div>` : ''}
+        ${upgradeCard(i)}
+        ${stationCard(i)}
         ${collectCard(i)}
         ${!isCraft(i) && GATHER[norm(i.name)] ? `<div class="card"><h3>How to get it</h3><div class="gl-list">${gatherRow({it:i, n:i.name, q:1}).replace('<span class="qty">× 1</span>','')}</div></div>` : ''}
         ${drops.length ? `<div class="card"><h3>Dropped by <span class="count">· ${drops.length}</span></h3><table class="loot-t">

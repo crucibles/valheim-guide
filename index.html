@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=6">
+<link rel="stylesheet" href="assets/site.css?v=8">
 <style>
   .jhero{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);margin:26px 0 22px;background:#121418 center 30%/cover}
   .jhero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,13,.92) 0%,rgba(10,11,13,.6) 55%,rgba(10,11,13,.1))}
@@ -157,8 +157,8 @@
 </div></footer>
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
-<script src="assets/data.js?v=6"></script>
-<script src="assets/common.js?v=7"></script>
+<script src="assets/data.js?v=7"></script>
+<script src="assets/common.js?v=8"></script>
 <script src="assets/biomes.js?v=7"></script>
 <script>
 const {VD, esc, norm, findItem, findMob, itemUrl, mobUrl, icon, portrait} = VG;
@@ -437,7 +437,7 @@ function nextHTML(c, i){
       sf.length ? `<div class="sideh">Farming</div>${sf.map(g => goalHTML(c, g)).join('')}` : ''}${
       !sb.length && !sf.length ? `<p class="note" style="margin:0">Your base and farm are up to date for this chapter.</p>` : ''}
       ${earlier ? `<p class="note">${earlier} side goal${earlier>1?'s':''} left in earlier chapters. <a href="#checklist">See the checklist</a></p>` : ''}
-      <p class="note" style="margin-bottom:0"><a href="farming.html">Farming guide</a> · <a href="guide.html#base">Base guide</a></p></div>` : '';
+      <p class="note" style="margin-bottom:0"><a href="farming.html">Farming guide</a> · <a href="base.html">Base guide</a></p></div>` : '';
   const set = c.set && setInfo(c.set[0]);
   const aim = set ? `<div class="card"><h3>Aim for this set</h3><div class="aim">
       <div class="look">${set.look ? `<img src="${esc(set.look)}" alt="${esc(set.name)}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="gl">${esc(set.name[0])}</span>`}</div>
@@ -461,7 +461,7 @@ function nextHTML(c, i){
 function finishedHTML(){
   return `<div class="story" style="grid-column:1/-1"><div class="ch">Saga complete</div><h2>Odin is pleased</h2>
     <p>All eight Forsaken have fallen, from Eikthyr in the Meadows to Kall Fimbulbringer in the Deep North. Build the hall of your dreams, breed 2★ animals, gamble at the Forge of Potential, or start a new world and do it all again faster.</p>
-    <div class="links"><a class="btn primary" href="guide.html#base">Base ideas</a><a class="btn" href="guide.html#play">Play with us</a></div></div>`;
+    <div class="links"><a class="btn primary" href="base.html">Base guide</a><a class="btn" href="guide.html#play">Play with us</a></div></div>`;
 }
 
 /* ---------- events ---------- */
