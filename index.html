@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CedWorld · Valheim 1.0 Progression Guide</title>
+<meta name="description" content="A biome-by-biome Valheim 1.0 progression guide: bosses, enemies, crafting, base upgrades and cosmetics, from the Meadows to the Deep North.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1114; --panel:#171a1f; --panel2:#1d2128; --line:#2a2f38;
+    --text:#e7e2d6; --muted:#a39d90; --gold:#d7a64a; --gold2:#f0c96f; --ember:#e0602c;
+    --radius:14px; --maxw:1180px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  a{color:var(--gold2)}
+  h1,h2,h3{font-family:Cinzel,Georgia,serif;letter-spacing:.02em;line-height:1.2;margin:0}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:20;background:rgba(15,17,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;height:60px;scrollbar-width:none}
+  nav .brand{font-family:Cinzel,serif;font-weight:800;color:var(--gold);margin-right:14px;white-space:nowrap;text-decoration:none}
+  nav a.pill{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid transparent}
+  nav a.pill:hover,nav a.pill.active{color:var(--text);border-color:var(--line);background:var(--panel)}
+
+  /* hero */
+  header.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+    background:linear-gradient(90deg,rgba(15,17,20,.94) 0%,rgba(15,17,20,.75) 45%,rgba(15,17,20,.25) 100%),linear-gradient(0deg,#0f1114 0%,transparent 35%),url("images/hero.jpg") center/cover,linear-gradient(180deg,#151922,#0f1114)}
+  .hero .wrap{padding:84px 20px 64px;position:relative;z-index:1}
+  .hero h1{font-size:clamp(34px,6vw,64px);color:var(--gold2)}
+  .hero p.lead{max-width:680px;color:var(--muted);font-size:18px;margin:16px 0 28px}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+  .chip b{color:var(--text);font-weight:600}
+  .hero svg.peaks{position:absolute;inset:auto 0 0 0;width:100%;height:180px;opacity:.55}
+
+  /* timeline */
+  .route{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:40px 0 8px}
+  .route a{display:block;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative;transition:transform .15s,border-color .15s}
+  .route a:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .route .n{font-family:Cinzel,serif;color:var(--gold);font-size:13px}
+  .route .b{font-weight:600;font-size:14px}
+  .route .boss{font-size:12px;color:var(--muted)}
+  .route .bar{height:4px;border-radius:4px;margin-top:10px}
+  @media(max-width:900px){.route{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:520px){.route{grid-template-columns:repeat(2,1fr)}}
+
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 64px}
+  .rule{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .rule h3{font-size:16px;color:var(--gold2);margin-bottom:6px}
+  .rule p{margin:0;color:var(--muted);font-size:15px}
+  @media(max-width:800px){.rules{grid-template-columns:1fr}}
+
+  /* biome sections */
+  section.biome{margin:0 0 72px}
+  .banner{position:relative;height:260px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);display:flex;align-items:flex-end}
+  .banner .art{position:absolute;inset:0}
+  .banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,11,13,.92))}
+  .banner .title{position:relative;z-index:1;padding:22px 24px;width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .banner .num{font-family:Cinzel,serif;color:var(--gold);font-size:14px}
+  .banner h2{font-size:clamp(28px,4vw,42px)}
+  .banner .tag{font-size:14px;color:var(--muted);max-width:560px;margin-top:6px}
+  .bossbadge{background:rgba(15,17,20,.85);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;min-width:200px}
+  .bossbadge small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+  .bossbadge strong{font-family:Cinzel,serif;color:var(--gold2);font-size:18px}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .card h3{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;font-family:Inter,sans-serif;font-weight:600}
+  .card p{margin:0;color:var(--text)}
+  .card ul{margin:0;padding-left:18px}
+  .card li{margin:3px 0}
+  .card li b{color:var(--gold2);font-weight:600}
+  .c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+  @media(max-width:900px){.c4,.c6,.c8{grid-column:span 12}}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tags span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+  .card.boss{border-color:rgba(215,166,74,.45);background:linear-gradient(180deg,rgba(215,166,74,.08),var(--panel))}
+  .card.new{border-color:rgba(224,96,44,.5);background:linear-gradient(180deg,rgba(224,96,44,.1),var(--panel))}
+  .card.new h3{color:var(--ember)}
+  .note{color:var(--muted);font-size:14px;margin-top:8px}
+
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--gold);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  .tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+
+  h2.sec{font-size:30px;margin:0 0 6px;color:var(--gold2)}
+  p.sub{color:var(--muted);margin:0 0 18px}
+  footer{border-top:1px solid var(--line);padding:36px 0 60px;color:var(--muted);font-size:14px}
+  footer ul{padding-left:18px}
+  .top{position:fixed;right:18px;bottom:18px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;width:44px;height:44px;display:grid;place-items:center;text-decoration:none;opacity:.85}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap" id="nav">
+    <a class="brand" href="#top">ᚠ CedWorld Guide</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Valheim 1.0<br>Progression Guide</h1>
+    <p class="lead">Eight biomes, eight Forsaken. What to fight, what to gather, what to craft, how to grow your base and what to wear, from the first Meadows campfire to Kall Fimbulbringer in the Deep North.</p>
+    <div class="meta">
+      <span class="chip">Patch <b>1.0.30</b></span>
+      <span class="chip">Updated <b>Dec 3, 2026</b></span>
+      <span class="chip">Server <b>CedValheim</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="route" id="route"></div>
+
+  <div class="rules">
+    <div class="rule"><h3>Eat three foods</h3><p>Health and stamina come almost entirely from food. Each biome brings better recipes; always eat three different ones.</p></div>
+    <div class="rule"><h3>Upgrade before you move</h3><p>Raise armor and weapons at the workbench or forge before the next biome. New biome plus old gear is how runs end.</p></div>
+    <div class="rule" style="background:linear-gradient(180deg,rgba(15,17,20,.55),rgba(15,17,20,.92)),url('images/portal.jpg') center/cover"><h3>Carry a portal kit</h3><p>20 Fine Wood, 10 Greydwarf Eyes, 2 Surtling Cores. Drop a portal at every new biome edge and link it home.</p></div>
+  </div>
+
+  <div id="biomes"></div>
+
+  <section id="base" class="biome">
+    <div class="banner" style="margin-bottom:18px"><img src="images/base.jpg" alt="A Viking longhouse base with a dock" loading="lazy" onerror="this.remove()">
+      <div class="title"><div><div class="num">Your home</div><h2>Base upgrades at a glance</h2><div class="tag">Your main base grows one tier per biome. Keep stations inside one roofed hall so their extensions stay in range.</div></div></div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Biome</th><th>Stations to add</th><th>Building material unlocked</th></tr></thead>
+      <tbody id="basetable"></tbody>
+    </table></div>
+    <div class="grid">
+      <div class="card c6"><h3>Comfort and Rested</h3><p>Sleeping or sitting by a fire under a roof gives <b>Rested</b>: faster stamina regen and skill gain. More comfort means a longer buff, so keep a fire, bed, seating, a table, rugs and banners in one room, and upgrade each as biomes unlock better versions.</p></div>
+      <div class="card c6"><h3>Traders and vanity</h3><ul>
+        <li><b>Hildir</b> (Meadows): outfits, hats and dresses. Return her chests from dungeons to unlock more.</li>
+        <li><b>Haldor</b> (Black Forest): Megingjord, fishing rod, and the 1.0 inventory upgrades Deeper Pockets and Wider Pockets.</li>
+        <li><b>Bog Witch</b> (Swamp): food and potion ingredients.</li>
+        <li>Trophies on Item Stands, biome rugs, banners and garlands.</li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Fan-made guide.</b> Not affiliated with Iron Gate AB or Coffee Stain Publishing. Valheim is a trademark of its owners. Game images © Iron Gate Studio, from the official <a href="https://www.valheimgame.com/press">Valheim press kit</a>. Details checked against these 1.0 sources; where guides disagree, check in-game.</p>
+    <ul>
+      <li><a href="https://www.pcgamer.com/games/survival-crafting/valheim-biome-order/">PC Gamer: Valheim 1.0 biome order and progression</a></li>
+      <li><a href="https://allthings.how/every-valheim-boss-in-1-0-locations-summons-and-rewards/">All Things How: every boss in 1.0</a></li>
+      <li><a href="https://allthings.how/valheim-1-0-deep-north-every-new-creature-and-what-it-drops/">All Things How: Deep North creatures and drops</a></li>
+      <li><a href="https://www.keengamer.com/articles/guides/valheim-1-0-patch-notes-deep-north-weapons-armor-more/">KeenGamer: Valheim 1.0 patch notes</a></li>
+      <li><a href="https://patched.gg/games/valheim/patch-1030">Patched.gg: patch 1.0.30</a></li>
+      <li><a href="https://mobalytics.gg/gamebase/guides/valheim-forge-of-potential-guide">Mobalytics: Forge of Potential</a></li>
+      <li><a href="https://www.theclick.gg/?p=98420">The Click: patch 1.0.21</a></li>
+    </ul>
+  </div>
+</footer>
+<a class="top" href="#top" aria-label="Back to top">↑</a>
+
+<script>
+/* Each biome: art colours for the banner, and the guide content.
+   To use your own screenshot, put it at images/<id>.jpg — it replaces the drawn banner automatically. */
+const BIOMES = [
+{ id:"meadows", name:"Meadows", boss:"Eikthyr", sky:["#9cc3d8","#d9e6c9"], land:["#6f9a4a","#4d7a34"],
+  tag:"Build a first base, get leather gear, and kill Eikthyr for the Hard Antlers that mine copper and tin.",
+  enemies:["Greylings","Boars","Necks","Deer"],
+  gather:["Wood","Stone","Flint","Resin","Raspberries","Mushrooms","Dandelions","Honey","Queen Bee","Deer Hide","Leather Scraps"],
+  craft:[["Weapons","Club, Flint Knife, Flint Spear, Crude Bow, Wood and Flint Arrows"],["Tools","Flint Axe, Hammer, Hoe, Torch"],["Armor","Rag set, then Leather set; Wood Shield"],["Food","Cooked Meat, Raspberries, Mushrooms, Honey"]],
+  base:["Workbench with Chopping Block and Tanning Rack","Fire, Bed, and a roof over the bed","Beehive, Chests, Cooking Station","Boar pen: tame Boars with berries and mushrooms"],
+  cosmetics:"Boar and Deer trophies on Item Stands, Deer Hide rugs, fences and garden borders. Find Hildir, the clothing trader, in the Meadows.",
+  bossPrep:"Offer 2 Deer Trophies at his altar. Bring a bow, 50+ arrows and full Leather armor.",
+  power:"Running, jumping and swimming cost 60% less stamina." },
+{ id:"blackforest", name:"Black Forest", boss:"The Elder", sky:["#4d5b5a","#7a8a7c"], land:["#24382c","#16251d"],
+  tag:"Mine copper and tin, make Bronze, set up a Forge, and kill The Elder for the Swamp Key.",
+  enemies:["Greydwarfs","Brutes","Shamans","Trolls","Bears","Skeletons","Ghosts"],
+  gather:["Copper","Tin","Core Wood","Fine Wood","Surtling Cores","Greydwarf Eyes","Blueberries","Thistle","Carrot Seeds","Troll Hide","Ancient Seeds"],
+  craft:[["Weapons","Bronze Mace, Sword, Atgeir; Finewood Bow, Fire Arrows"],["Tools","Bronze Axe, Bronze Pickaxe, Cultivator"],["Armor","Troll Leather (fast) or Bronze (tanky); Bronze Buckler"],["Food","Carrot Soup, Queens Jam, Deer Stew, Boar Jerky"],["Travel","Karve, Cart, Portals"]],
+  base:["Smelter, Charcoal Kiln, then the Forge","Forge extensions to raise its level","Cauldron and a carrot farm","Workbench up with Adze and Tool Shelf"],
+  cosmetics:"Core Wood beams and log walls, Bear rugs, Troll and Greydwarf trophies, Sconces and Standing Torches. Haldor the trader lives in a Black Forest clearing away from spawn.",
+  dungeons:"Burial Chambers (Surtling Cores) and Troll Caves (gold).",
+  bossPrep:"Offer 3 Ancient Seeds at the Ancient Bowl. Use fire arrows and a Bronze Mace or Axe; fight among the pillars to dodge his roots.",
+  power:"Faster woodcutting and mining, better health regen." },
+{ id:"swamp", name:"Swamp", boss:"Bonemass", sky:["#4b5448","#6e7462"], land:["#3a3a26","#25261a"],
+  tag:"Raid Sunken Crypts for iron, switch to Iron gear and stone, and kill Bonemass for the Wishbone.",
+  enemies:["Draugr","Draugr Elites","Blobs","Oozers","Leeches","Wraiths","Abominations","Surtlings"],
+  gather:["Scrap Iron","Ancient Bark","Guck","Chain","Withered Bone","Entrails","Bloodbag","Ooze","Turnip Seeds","Root"],
+  craft:[["Weapons","Iron Mace, Iron Sword, Iron Atgeir, Battleaxe, Huntsman Bow"],["Armor","Iron set or Root set; Banded Shield"],["Food","Turnip Stew, Sausages, Black Soup, Serpent Stew"],["Meads","Poison Resistance, Minor and Medium Healing"],["Travel","Longship"]],
+  base:["Stonecutter: stone walls, floors, arches","Fermenter for meads","Forge up for Iron upgrades","Iron Gates, Dragon Bed, turnip field"],
+  cosmetics:"Stone arches and pillars, Iron Gate entrance, Iron Sconces, Draugr trophies. The Bog Witch trader lives in a Swamp away from the starting island.",
+  dungeons:"Sunken Crypts, opened with the Swamp Key. Bring a pickaxe and a mace.",
+  bossPrep:"Offer 10 Withered Bones. Drink Poison Resistance, use a blunt weapon, kill the Blobs he spawns first.",
+  power:"Physical damage resistance and nearly free blocking." },
+{ id:"mountains", name:"Mountains", boss:"Moder", sky:["#8fa6c2","#dfe8f1"], land:["#cfd9e4","#9aaabd"],
+  tag:"Find silver with the Wishbone, get Wolf armor for the cold, and kill Moder for the Dragon Tears.",
+  enemies:["Wolves","Drakes","Stone Golems","Fenrings","Ulvs","Cultists","Bats"],
+  gather:["Silver","Obsidian","Crystal","Wolf Pelt","Wolf Fang","Freeze Gland","Dragon Eggs","Onion Seeds","Fenris Hair","Red Jute"],
+  craft:[["Weapons","Silver Sword, Frostner, Draugr Fang bow, Obsidian and Frost Arrows"],["Armor","Wolf set with Wolf Fur Cape, or Fenris set; Silver Shield"],["Food","Onion Soup, Wolf Skewer, Wolf Jerky, Eyescream"],["Meads","Frost Resistance"]],
+  base:["Forge to max level","Artisan Table (after Moder)","Crystal windows at the Stonecutter","Tame Wolves with raw meat as guards"],
+  cosmetics:"Wolf Fur rugs, Drake and Wolf trophies, Crystal windows. Bring Geirrhafa's silver chest from the Howling Caverns back to Hildir.",
+  dungeons:"Frost Caves (Fenris gear) and Howling Caverns (miniboss Geirrhafa).",
+  isNew:["Forge of Potential","One per world, somewhere in the Mountains. It upgrades weapons, armor, shields and tools one level past their normal maximum using the 16 Protection and Battle Idols hidden around the world. Each roll succeeds or destroys the item, so only gamble gear you can rebuild. Since 1.0.30 a failure returns much more material."],
+  bossPrep:"Carry 3 Dragon Eggs to her altar. Wear Wolf armor, use a Draugr Fang bow, dodge the frost breath.",
+  power:"Sailing tailwind, +300 carry weight, +10% speed, frost resistance." },
+{ id:"plains", name:"Plains", boss:"Yagluth", sky:["#e1b977","#f3dfa6"], land:["#b99a4c","#8a6f33"],
+  tag:"Loot Fuling camps for Black Metal, start farming barley and flax, and kill Yagluth for the Torn Spirit.",
+  enemies:["Deathsquitos","Fulings","Berserkers","Shamans","Lox","Growths","Viles"],
+  gather:["Black Metal Scrap","Barley","Flax","Cloudberries","Needles","Lox Meat","Lox Pelt","Tar","Fuling Totems"],
+  craft:[["Weapons","Black Metal Sword, Axe, Atgeir; Porcupine; Needle Arrows"],["Armor","Padded set, Lox Cape, Black Metal or Tower Shield"],["Food","Bread, Lox Meat Pie, Fish Wraps, Blood Pudding"],["Meads","Medium Healing, Tasty Mead, Stamina"]],
+  base:["Blast Furnace for Black Metal","Windmill and Spinning Wheel","Stone Oven","Barley and flax fields; Lox pen"],
+  cosmetics:"Lox rugs, Darkwood and tar roofs, Fuling and Deathsquito trophies, linen banners. A saddled Lox makes a great centerpiece.",
+  bossPrep:"Offer 5 Fuling Totems at his stone circle. Wear Padded armor, bring Frostner and Frost or Needle arrows, strafe his fire.",
+  power:"Lightning resistance and a damage boost; Torn Spirit unlocks the Wisp Fountain." },
+{ id:"mistlands", name:"Mistlands", boss:"The Queen", sky:["#5d4f73","#9a8fb0"], land:["#2e2a3a","#1c1a25"],
+  tag:"Clear the mist with a Wisplight, start magic with Eitr, and assemble the Sealbreaker to reach The Queen.",
+  enemies:["Seekers","Seeker Soldiers","Gjall","Ticks","Hares","Dvergr (neutral)"],
+  gather:["Black Marble","Yggdrasil Wood","Sap","Soft Tissue","Black Cores","Carapace","Mandibles","Scale Hide","Magecap","Jotun Puffs","Royal Jelly","Sealbreaker Fragments"],
+  craft:[["Light","Wisplight (Wisps from a Wisp Fountain)"],["Melee","Carapace armor and shield, Mistwalker, Krom"],["Magic","Eitr-weave set, Staffs of Embers, Frost and Protection, Dead Raiser"],["Food","Mushroom Omelette, Misthare Supreme, Seeker Aspic, Yggdrasil Porridge, Salad"]],
+  base:["Black Forge","Galdr Table","Eitr Refinery and Sap Extractor","Black Marble and Yggdrasil Wood pieces"],
+  cosmetics:"Dvergr lanterns and furniture, Black Marble floors and pillars, Yggdrasil beams, Seeker and Gjall trophies.",
+  dungeons:"Infested Mines hold the Sealbreaker Fragments.",
+  bossPrep:"Use the Sealbreaker on the Citadel door; re-fights cost 3 Seeker Soldier Trophies. Bring Carapace armor and lots of healing.",
+  power:"Double Eitr regen, free sneaking, poison resistance. Drops Majestic Carapace (unlocks the Artisan Press)." },
+{ id:"ashlands", name:"Ashlands", boss:"Fader", sky:["#5a2418","#b4472a"], land:["#2a1612","#140b09"],
+  tag:"Land on the burning southern continent, take Charred Fortresses for Flametal and bell fragments, and kill Fader.",
+  enemies:["Charred Warriors","Charred Archers","Twitchers","Morgen","Fallen Valkyries","Asksvin","Voltures","Bonemaw"],
+  gather:["Flametal","Grausten","Ashwood","Sulfur","Proustite Powder","Asksvin parts","Morgen parts","Celestial Feathers","Bell Fragments"],
+  craft:[["Armor","Flametal (melee), Asksvin (speed and ranged), mage robe"],["Weapons","Flametal-tier swords, maces, crossbows, staffs"],["Meads","Fire and Lightning Resistance, healing in bulk"],["Travel","Drakkar"]],
+  base:["Grausten forward base with a portal home","Shield Generator","Ashlands crafting stations"],
+  cosmetics:"Grausten castle walls and towers, Ashwood furniture, Asksvin and Morgen trophies, lava-lit braziers.",
+  bossPrep:"Forge 3 Bells from 9 Bell Fragments and ring them at the coliseum in the Charred Fortresses. Bring Fire Resistance and a group.",
+  power:"+100% Adrenaline gain, 50% less stagger buildup, fire resistance." },
+{ id:"deepnorth", name:"Deep North", boss:"Kall Fimbulbringer", sky:["#a9c4dc","#eef4fa"], land:["#e9f0f6","#b6c7d8"],
+  tag:"The final biome, new in 1.0. It only generates in areas nobody explored before 1.0.",
+  enemies:["Moose","Seals","Barka","Gammeltroll","Elaking","Eyeless One","Krigen","Hexen","Pulps","Ancestor spirits","Jotun"],
+  gather:["Bloodgold (from Petrified Tissue)","Timberwood","Ice","Liquid Frost","Memorial Coal","Embers","Thunderblood Essence","Frostfire Essence","Nornathread","Lingonberries","Oats","Kale"],
+  craft:[["Weapons","Nord weapons from Bloodgold, with Thunderblood and Frostfire Essence; Nord Knucklechains"],["Armor","Sets from Elaking Hair, Moose, Krigen and Hexen drops; Cape of the Caller"],["Tools","Grappling Hook, Hooded Lantern, Moose Saddle"],["Food","New dishes from Oats, Kale, Lingonberries"]],
+  base:["Timberwood building pieces","Deep North crafting stations","Roof paths: cleared snow grows back since 1.0.30"],
+  cosmetics:"Timberwood halls, Moose and Seal rugs and trophies, Stave Hall-style decoration.",
+  route:["Find village ruins with deep pits into the Hidden Tunnels","Collect molds and make an Intricate Key","Open Mörkhalla with the key","Survive the Jotun raids three times for 3 Malicious Blood","Offer it at the Strange Bowl in The Prison, via the Aesir Passage"],
+  routeNote:"Guides disagree on one Intricate Key or three, so check in-game.",
+  bossPrep:"Full group, best Nord or Forge-of-Potential gear, frost and lightning protection, stacks of healing. Patch 1.0.21 shortened his Fire Nova burn.",
+  power:"Ends the boss progression that began with Eikthyr." }
+];
+
+const BASE = [
+ ["Meadows","Workbench, Chopping Block, Tanning Rack, Beehive","Wood"],
+ ["Black Forest","Smelter, Charcoal Kiln, Forge, Cauldron","Core Wood"],
+ ["Swamp","Stonecutter, Fermenter","Stone, Iron Gates"],
+ ["Mountains","Artisan Table, Forge at max level","Crystal windows"],
+ ["Plains","Blast Furnace, Windmill, Spinning Wheel, Stone Oven","Darkwood, tar roofs"],
+ ["Mistlands","Black Forge, Galdr Table, Eitr Refinery","Black Marble, Yggdrasil Wood"],
+ ["Ashlands","Shield Generator, Ashlands stations","Grausten, Ashwood"],
+ ["Deep North","Deep North stations","Timberwood"]
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function art(b){ // drawn banner: sky gradient + layered hills; replaced by images/<id>.jpg if present
+  const [s1,s2]=b.sky,[l1,l2]=b.land;
+  return `<svg class="art" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="sky-${b.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient></defs>
+    <rect width="1200" height="260" fill="url(#sky-${b.id})"/>
+    <circle cx="930" cy="70" r="34" fill="#fff" opacity=".25"/>
+    <path d="M0 260 L0 150 L140 95 L260 140 L400 70 L520 135 L660 90 L800 150 L940 85 L1080 130 L1200 100 L1200 260Z" fill="${l1}" opacity=".85"/>
+    <path d="M0 260 L0 200 L180 160 L330 195 L500 150 L690 200 L860 165 L1040 205 L1200 170 L1200 260Z" fill="${l2}"/>
+  </svg>`;
+}
+
+function render(){
+  const nav=document.getElementById('nav'), route=document.getElementById('route'), out=document.getElementById('biomes');
+  BIOMES.forEach((b,i)=>{
+    nav.insertAdjacentHTML('beforeend',`<a class="pill" href="#${b.id}">${i+1}. ${esc(b.name)}</a>`);
+    route.insertAdjacentHTML('beforeend',`<a href="#${b.id}"><div class="n">${i+1}</div><div class="b">${esc(b.name)}</div><div class="boss">${esc(b.boss)}</div><div class="bar" style="background:linear-gradient(90deg,${b.land[0]},${b.sky[1]})"></div></a>`);
+    const list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    const tags=a=>`<div class="tags">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+    out.insertAdjacentHTML('beforeend',`
+    <section class="biome" id="${b.id}">
+      <div class="banner">${art(b)}<img src="images/${b.id}.jpg" alt="${esc(b.name)} in Valheim" loading="lazy" onerror="this.remove()">
+        <div class="title"><div><div class="num">Biome ${i+1} of 8</div><h2>${esc(b.name)}</h2><div class="tag">${esc(b.tag)}</div></div>
+        <div class="bossbadge"><small>Boss</small><strong>${esc(b.boss)}</strong></div></div>
+      </div>
+      <div class="grid">
+        <div class="card c6"><h3>Enemies</h3>${tags(b.enemies)}</div>
+        <div class="card c6"><h3>Gather</h3>${tags(b.gather)}</div>
+        <div class="card c8"><h3>Craft</h3><ul>${b.craft.map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>${b.dungeons?`<p class="note">Dungeons: ${esc(b.dungeons)}</p>`:''}</div>
+        <div class="card c4"><h3>Base upgrades</h3>${list(b.base)}</div>
+        ${b.route?`<div class="card c12 new"><h3>Route to the boss</h3><ol>${b.route.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="note">${esc(b.routeNote)}</p></div>`:''}
+        ${b.isNew?`<div class="card c12 new"><h3>New in 1.0 · ${esc(b.isNew[0])}</h3><p>${esc(b.isNew[1])}</p></div>`:''}
+        <div class="card c6"><h3>Cosmetics</h3><p>${esc(b.cosmetics)}</p></div>
+        <div class="card c6 boss"><h3>Boss prep · ${esc(b.boss)}</h3><p>${esc(b.bossPrep)}</p><p class="note">Power / reward: ${esc(b.power)}</p></div>
+      </div>
+    </section>`);
+  });
+  nav.insertAdjacentHTML('beforeend',`<a class="pill" href="#base">Base</a>`);
+  document.getElementById('basetable').innerHTML=BASE.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+  // highlight current biome in nav
+  const pills=[...nav.querySelectorAll('a.pill')];
+  const obs=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ pills.forEach(p=>p.classList.toggle('active',p.getAttribute('href')==='#'+e.target.id)); } }),{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('section.biome').forEach(s=>obs.observe(s));
+}
+render();
+</script>
+</body>
+</html>
