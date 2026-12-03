@@ -10,6 +10,34 @@
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css?v=6">
+<style>
+  .gl-list{display:flex;flex-direction:column;gap:8px}
+  .gl-row{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .gl-row .ic{width:44px;height:44px}
+  .gl-row .nm{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .gl-row .nm a,.gl-row .nm span.x{font-weight:600;color:var(--text);text-decoration:none}
+  .gl-row .nm a:hover{color:var(--gold2)}
+  .gl-row .qty{color:var(--gold2);font-weight:600}
+  .gl-row .how{color:#cfc8b8;font-size:14px;margin-top:3px}
+  .gl-row .src{color:var(--muted);font-size:13px;margin-top:3px}
+  .gl-row .src a{color:var(--muted)}
+  .gl-row .src a:hover{color:var(--gold2)}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .tool{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--text);text-decoration:none;background:rgba(215,166,74,.1);border:1px solid rgba(215,166,74,.35);border-radius:999px;padding:2px 10px 2px 3px}
+  .tool:hover{border-color:var(--gold)}
+  .tool .ic{width:22px;height:22px;border-radius:50%}
+  .tool em{font-style:normal;color:var(--gold)}
+  .card h3.sub2{margin-top:20px}
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:8px}
+  ol.steps li{counter-increment:st;display:grid;grid-template-columns:28px 34px 1fr;gap:10px;align-items:center;font-size:14.5px}
+  ol.steps li::before{content:counter(st);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--gold);font-weight:600;font-size:13px}
+  ol.steps li.last::before{background:var(--gold);color:#1a1710;border-color:var(--gold)}
+  ol.steps .ic{width:34px;height:34px}
+  ol.steps a{color:var(--text);font-weight:600;text-decoration:none}
+  ol.steps a:hover{color:var(--gold2)}
+  ol.steps .at{color:var(--gold2);white-space:nowrap}
+  ol.steps small{color:var(--muted)}
+</style>
 </head>
 <body>
 <header class="site" id="site"></header>
@@ -89,6 +117,112 @@ function amounts(d){
   if (!v.some(Boolean)) return '<td class="n" colspan="3">Yes</td>';
   return v.map(x => `<td class="n">${esc(x || '—')}</td>`).join('');
 }
+/* ---------- what to collect: full ingredient tree ---------- */
+/* How to gather raw materials, and the tool that does it. Keyed by item name. */
+const GATHER = {
+  'wood':['Chop trees with any axe, or pick up branches lying on the ground.',['Stone axe','Flint axe']],
+  'stone':['Pick up loose stones, or break rocks with a pickaxe.',['Antler pickaxe']],
+  'flint':['Pick it up by hand along shores and rivers in the Meadows and Black Forest.',[]],
+  'finewood':['Chop Birch or Oak trees. Needs a Bronze axe or better.',['Bronze axe']],
+  'corewood':['Chop Pine trees in the Black Forest. Needs a Bronze axe or better.',['Bronze axe']],
+  'ancient bark':['Chop Ancient trees in the Swamp. Needs an Iron axe or better.',['Iron axe']],
+  'yggdrasil wood':['Chop Yggdrasil shoots in the Mistlands. Needs a Black metal axe.',['Black metal axe']],
+  'copper ore':['Mine copper deposits in the Black Forest. Needs an Antler pickaxe (from Eikthyr).',['Antler pickaxe']],
+  'tin ore':['Mine tin deposits on Black Forest shores. Needs an Antler pickaxe.',['Antler pickaxe']],
+  'scrap iron':['Mine Muddy scrap piles inside Swamp crypts with a pickaxe. Open the crypts with the Swamp key from The Elder.',['Antler pickaxe']],
+  'silver ore':['Find hidden veins in the Mountains with the Wishbone (from Bonemass), then mine them with an Iron pickaxe.',['Wishbone','Iron pickaxe']],
+  'obsidian':['Mine obsidian deposits in the Mountains. Needs an Iron pickaxe.',['Iron pickaxe']],
+  'black metal scrap':['Kill Fulings in the Plains or loot their villages.',[]],
+  'black marble':['Mine the Dvergr ruins in the Mistlands with a pickaxe.',[]],
+  'chitin':['Mine the Abyssal barnacles on a Leviathan (the giant sea creature) with a pickaxe.',['Antler pickaxe']],
+  'flax':['Harvest wild Flax in the Plains, then plant more with a Cultivator.',['Cultivator']],
+  'barley':['Harvest wild Barley in the Plains, then plant more with a Cultivator.',['Cultivator']],
+  'carrot':['Plant Carrot seeds (found in the Black Forest) with a Cultivator.',['Cultivator']],
+  'turnip':['Plant Turnip seeds (found in the Swamp) with a Cultivator.',['Cultivator']],
+  'onion':['Plant Onion seeds (found in the Mountains) with a Cultivator.',['Cultivator']],
+  'honey':['Collect from a Beehive. Build one with a Queen bee from a wild bee nest.',['Queen bee']],
+  'raspberries':['Pick by hand from bushes in the Meadows.',[]],
+  'blueberries':['Pick by hand from bushes in the Black Forest.',[]],
+  'cloudberries':['Pick by hand in the Plains.',[]],
+  'mushroom':['Pick by hand in the Meadows and Black Forest.',[]],
+  'dandelion':['Pick by hand in the Meadows.',[]],
+  'thistle':['Pick by hand. It glows blue in the Black Forest and Swamp.',[]],
+  'feathers':['Shoot birds with a bow. Felled trees sometimes drop them too.',['Crude bow']],
+  'tar':['Scoop it from tar pits in the Plains. Kill the Growths there first.',[]],
+  'guck':['Hit the green Guck sacks on Swamp trees with an arrow or a weapon.',[]],
+  'coal':['Burn Wood in a Charcoal kiln, or kill Surtlings.',[]],
+  'jotun puffs':['Pick by hand in the Mistlands, or plant them with a Cultivator.',['Cultivator']],
+  'magecap':['Pick by hand in the Mistlands, or plant them with a Cultivator.',['Cultivator']],
+  'sap':['Build a Sap extractor on an Ancient root in the Mistlands.',[]],
+  'grausten':['Break Grausten rocks in the Ashlands with a pickaxe.',[]],
+  'flametal ore':['Mine Flametal ore veins in the Ashlands. Bring a Black metal pickaxe.',['Black Metal Pickaxe']],
+  'ashwood':['Chop the scorched Ashwood trees in the Ashlands. Bring a Black metal axe.',['Black metal axe']],
+  'vineberry cluster':['Pick by hand in the Ashlands, or plant Vineberry seeds with a Cultivator.',['Cultivator']],
+  'fiddlehead':['Pick by hand in the Ashlands.',[]],
+  'smoke puff':['Pick by hand in the Ashlands.',[]],
+  'bear hide':['Hunt Bears in the Black Forest.',[]],
+  'raw fish':['Catch fish with a Fishing rod and bait.',['Fishing rod']],
+  'egg':['Collect from Hens (tame them with seeds), or buy from Haldor.',[]],
+  'yellow mushroom':['Pick by hand in caves, crypts and burial chambers.',[]],
+  'lingonberries':['Pick by hand in the Deep North.',[]],
+};
+const VERB = {'Smelter':'Smelt','Blast furnace':'Smelt','Charcoal kiln':'Burn','Eitr refinery':'Refine','Fermenter':'Ferment','Spinning wheel':'Spin',
+  'Windmill':'Grind','Cauldron':'Cook','Stone oven':'Bake','Food preparation table':'Prepare','Mead ketill':'Brew','Cooking station':'Cook'};
+const isCraft = it => it && it.mats?.length;
+
+function collectPlan(root){
+  const raw = new Map(), steps = new Map();
+  (function walk(it, q, path){
+    for (const [n, mq] of it.mats) {
+      const sub = findItem(n), need = mq * q;
+      if (isCraft(sub) && !path.has(sub.id) && path.size < 8) {
+        walk(sub, need, new Set([...path, sub.id]));
+        const s = steps.get(sub.id); s ? s.q += need : steps.set(sub.id, {it:sub, q:need});
+      } else {
+        const k = sub ? sub.id : norm(n), r = raw.get(k);
+        r ? r.q += need : raw.set(k, {it:sub, n: sub ? sub.name : n, q:need});
+      }
+    }
+  })(root, 1, new Set([root.id]));
+  return { raw:[...raw.values()], steps:[...steps.values()] };
+}
+function toolChip(n){
+  const t = findItem(n);
+  return t ? `<a class="tool" href="${itemUrl(t)}">${icon(t,22)}<span><em>Tool:</em> ${esc(t.name)}</span></a>` : '';
+}
+function gatherRow({it, n, q}){
+  const g = GATHER[norm(n)] || (it && GATHER[norm(it.name)]);
+  const mobs = it ? (droppedBy.get(it.id) || []).map(({m}) => m) : [];
+  const src = (it?.src || []).filter(s => !mobs.some(m => norm(m.name) === norm(s)));
+  const parts = [];
+  if (src.length) parts.push(`Found: ${src.slice(0,4).map(linkName).join(', ')}`);
+  if (mobs.length) parts.push(`Dropped by: ${mobs.slice(0,4).map(m => `<a href="${mobUrl(m)}">${esc(m.name)}</a>`).join(', ')}${mobs.length > 4 ? ` +${mobs.length-4} more` : ''}`);
+  const how = g ? g[0] : mobs.length && !src.length ? 'Kill the creatures below. Any weapon or bow works.' : '';
+  return `<div class="gl-row">${icon(it || {name:n},44)}<div>
+    <div class="nm">${it ? `<a href="${itemUrl(it)}">${esc(it.name)}</a>` : `<span class="x">${esc(n)}</span>`}<span class="qty">× ${q}</span></div>
+    ${how ? `<div class="how">${esc(how)}</div>` : ''}
+    ${parts.length ? `<div class="src">${parts.join(' · ')}</div>` : ''}
+    ${g && g[1].length ? `<div class="tools">${g[1].map(toolChip).join('')}</div>` : ''}
+  </div></div>`;
+}
+function stepRow({it, q}, last){
+  const at = it.src?.[0] || '', verb = VERB[at] || 'Craft';
+  const from = it.mats.map(([n,mq]) => { const s = findItem(n); return `${mq*q} ${s ? `<a href="${itemUrl(s)}">${esc(s.name)}</a>` : esc(n)}`; }).join(' + ');
+  const yieldNote = at === 'Fermenter' ? ' <small>(one batch makes 6)</small>' : '';
+  return `<li${last ? ' class="last"' : ''}>${icon(it,34)}<div>${verb} <b>${last ? '' : q + ' '}<a href="${itemUrl(it)}">${esc(it.name)}</a></b>${at ? ` at <span class="at">${esc(at)}</span>` : ''}${yieldNote}<br><small>from ${from}</small></div></li>`;
+}
+function collectCard(i){
+  if (!isCraft(i)) return '';
+  const {raw, steps} = collectPlan(i);
+  const all = [...steps, {it:i, q:1}];
+  return `<div class="card" id="collect"><h3>What to collect <span class="count">· everything for one ${esc(i.name)}</span></h3>
+    <p class="note" style="margin:0 0 12px">${steps.length ? 'The raw materials behind every ingredient, added up, and how to get each one.' : 'How to get each ingredient.'}</p>
+    <div class="gl-list">${raw.map(gatherRow).join('')}</div>
+    <h3 class="sub2">Then make it <span class="count">· ${all.length} step${all.length > 1 ? 's' : ''}</span></h3>
+    <ol class="steps">${all.map((s, k) => stepRow(s, k === all.length - 1)).join('')}</ol>
+    <p class="note">Amounts assume one item per craft. Arrows and bolts come in stacks, so check the wiki for exact batch sizes.</p></div>`;
+}
+
 function showItem(i){
   document.title = `${i.name} · Valheim Guide`;
   const g = itemGroup(i), st = i.stats || {};
@@ -119,6 +253,8 @@ function showItem(i){
           const it = findItem(n); return it ? `<a class="mat" href="${itemUrl(it)}">${icon(it,38)}<div><b>${esc(it.name)}</b><small>× ${q}</small></div></a>`
             : `<div class="mat">${icon({name:n},38)}<div><b>${esc(n)}</b><small>× ${q}</small></div></div>`; }).join('')}</div>
           ${i.src?.length ? `<p class="note">Craft at: ${i.src.map(linkName).join(', ')}</p>` : ''}</div>` : ''}
+        ${collectCard(i)}
+        ${!isCraft(i) && GATHER[norm(i.name)] ? `<div class="card"><h3>How to get it</h3><div class="gl-list">${gatherRow({it:i, n:i.name, q:1}).replace('<span class="qty">× 1</span>','')}</div></div>` : ''}
         ${drops.length ? `<div class="card"><h3>Dropped by <span class="count">· ${drops.length}</span></h3><table class="loot-t">
           <thead><tr><th>Creature</th><th>0★</th><th>1★</th><th>2★</th></tr></thead><tbody>${drops.map(({m,d}) =>
             `<tr><td><a href="${mobUrl(m)}">${portrait(m)}${esc(m.name)}</a></td>${amounts(d)}</tr>`).join('')}</tbody></table>
