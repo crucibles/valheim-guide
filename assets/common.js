@@ -72,7 +72,7 @@ function mobRow(m){
 /* ---------- header ---------- */
 function mountHeader({current, sub=''}){
   const h = document.getElementById('site');
-  const L = [['index.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['gear.html','Gear','gear'],['index.html#gallery','Gallery','gallery'],['index.html#play','Play with us','play']];
+  const L = [['index.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['index.html#gallery','Gallery','gallery'],['index.html#faq','FAQ','faq'],['index.html#play','Play with us','play']];
   h.innerHTML = `<div class="wrap bar1">
       <a class="brand" href="index.html">ᚠ Valheim Guide</a>
       <nav class="mainlinks" aria-label="Site">${L.map(([href,t,k]) => `<a href="${href}"${k===current?' class="cur" aria-current="page"':''}>${t}</a>`).join('')}</nav>
@@ -156,6 +156,21 @@ const ENTRIES = [];
 function addEntries(list){ list.forEach(o => ENTRIES.push(entry(o))); }
 addEntries(VD.items.map(i => ({ name:i.name, kind:i.type || itemGroup(i), place:itemGroup(i), ctx:i.desc, icon:i.icon, href:itemUrl(i), boost:3 })));
 addEntries(VD.mobs.map(m => ({ name:m.name, kind:m.boss?'Boss':'Creature', place:(m.biomes||[]).join(', '), ctx:(m.drops||[]).map(d=>d.item).join(', '), icon:m.pic, href:mobUrl(m), boost:6 })));
+// guide topics that live on their own pages, so every page's search can find them
+addEntries([
+  ['Taming animals','Farming','How to tame boars, wolves, lox and asksvin','farming.html#taming'],
+  ['Tame a boar','Farming','Berries, mushrooms, carrots, turnips, onions','farming.html#boar'],
+  ['Tame a wolf','Farming','Raw meat or fish; starred wolves at night','farming.html#wolf'],
+  ['Tame a lox','Farming','Cloudberries, barley or flax; ride with a Lox saddle','farming.html#lox'],
+  ['Chicken farm','Farming','Eggs from Haldor, hatch them by a fire','farming.html#hen'],
+  ['Tame an asksvin','Farming','Smoke puffs, vineberries or fiddleheads','farming.html#asksvin'],
+  ['Breeding animals','Farming','Love points, population caps, eggs','farming.html#breeding'],
+  ['Gardening','Farming','Cultivator, tilled soil, open sky, spacing','farming.html#gardening'],
+  ['Planting crops','Farming','Carrots, turnips, onions, barley, flax, magecaps','farming.html#crops'],
+  ['Planting trees','Farming','Beech, birch, oak, pine and fir saplings','farming.html#trees'],
+  ['Beekeeping','Farming','Queen bee, beehive, honey','farming.html#bees'],
+  ['FAQ','Help','Frequently asked questions','index.html#faq'],
+].map(([name,kind,ctx,href]) => ({ name, kind, place:'Guide', ctx, href, boost:4 })));
 const known = name => !!(findItem(name) || findMob(name));
 
 function hl(name, idx){ return [...name].map((ch,i)=>idx.has(i)?`<mark>${esc(ch)}</mark>`:esc(ch)).join(''); }

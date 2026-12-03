@@ -106,6 +106,20 @@
   .mats-cell a:hover{color:var(--gold2)}
   .mats-cell .ic{width:26px;height:26px;border-radius:6px}
 
+  /* FAQ */
+  .faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px;align-items:start}
+  @media(max-width:520px){.faq{grid-template-columns:1fr}}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;scroll-margin-top:calc(var(--navh) + 16px)}
+  .faq details[open]{border-color:rgba(215,166,74,.45)}
+  .faq summary{cursor:pointer;list-style:none;padding:14px 44px 14px 18px;font-weight:600;position:relative}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";position:absolute;right:18px;top:11px;font-size:20px;color:var(--gold);transition:transform .15s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq summary:hover{color:var(--gold2)}
+  .faq .a{padding:0 18px 14px;color:#cfc8b8;font-size:14.5px}
+  .faq .a p{margin:0 0 8px}
+  .faq .a p:last-child{margin:0}
+
   /* lightbox */
   .lb{position:fixed;inset:0;z-index:60;background:rgba(5,6,8,.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
   .lb.open{display:flex}
@@ -198,6 +212,12 @@
     <p class="sub">Every screenshot and painted artwork from the official Valheim press kit, sorted by biome. Click any picture to view it full size; use the arrow keys to flip through.</p>
     <div class="filters" id="filters"></div>
     <div class="gal" id="gal"></div>
+  </section>
+
+  <section id="faq" class="biome">
+    <h2 class="sec">FAQ</h2>
+    <p class="sub">Quick answers to what new Vikings ask most. Click a question to open it.</p>
+    <div class="faq" id="faqlist"></div>
   </section>
 
   <section id="play" class="biome">
@@ -645,6 +665,47 @@ function buildGuideEntries(){
   X('Wisp Fountain','Station','mistlands','Makes Wisps for the Wisplight'); X('Artisan Press','Crafting station','mistlands','Unlocked by Majestic Carapace');
   VG.addEntries(GUIDE.map(e=>({ ...e, go:()=>jumpTo(e) })));
 }
+/* ---------- FAQ ---------- */
+const FAQ = [
+ ['order','What order should I do the biomes in?',
+  `<p>Meadows, Black Forest, Swamp, Mountains, Plains, Mistlands, Ashlands, then the Deep North. Each boss drops what you need for the next step, like Eikthyr's antler for the pickaxe that mines copper and tin.</p><p>Scroll up to <a href="#meadows">the biome guide</a> for each step.</p>`],
+ ['health','How do I get more health and stamina?',
+  `<p>Food. There are no character levels: your health and stamina come almost entirely from the three foods you've eaten. Always eat three <i>different</i> ones, and swap to better recipes as you unlock each biome.</p>`],
+ ['portal','Why can\'t I take ore through a portal?',
+  `<p>Ores, metal bars and a few other items (like Dragon eggs) can't be teleported. Sail them home in a Karve or Longship, or set up a smelter near the mine. Some worlds turn this off in the world settings.</p><p>Portal kit: 20 Fine wood, 10 Greydwarf eyes, 2 Surtling cores. Two portals with the same name link up.</p>`],
+ ['death','What happens when I die?',
+  `<p>You wake up at your bed (or the start if you have none). Everything you carried stays in a tombstone where you died, so go back with spare gear and pick it up. You also lose a bit of every skill.</p><p>After a death, skills don't drop again for a while, so a second death right away doesn't cost more.</p>`],
+ ['rested','How do I get the Rested buff?',
+  `<p>Sit or sleep near a fire under a roof. More comfort (bed, chair, table, rugs, banners) makes Rested last longer. It speeds up stamina regen and skill gain.</p><p>See the <a href="#base">comfort cheat sheet</a> for the best piece of each kind.</p>`],
+ ['boss','How do I find and summon the bosses?',
+  `<p>Glowing <b>Vegvisir</b> stones in each biome mark a boss altar on your map. At the altar, offer the items it asks for, e.g. 2 Deer trophies for Eikthyr.</p><p>Each biome section above lists the boss and what to bring.</p>`],
+ ['power','What are Forsaken powers?',
+  `<p>Hang a boss's trophy on its stone at the circle where you started the game. Press <b>R</b> to use the power. You can have one at a time, and it has a cooldown of about 20 minutes. Eikthyr's (run faster, use less stamina) and Bonemass's (less physical damage) are favourites.</p>`],
+ ['stations','How do I upgrade my workbench and forge?',
+  `<p>Build their extensions nearby, under the same roof: a Chopping block and Tanning rack for the workbench, a Forge cooler and Anvils for the forge, and so on. Each one raises the station's level, which unlocks better gear and upgrades.</p>`],
+ ['cold','Why am I freezing in the Mountains?',
+  `<p>The Mountains are freezing cold. Wear <a href="gear.html#mountains">Wolf armor</a> or a warm cape, or drink a Frost resistance mead. Without one you slowly lose health.</p>`],
+ ['carry','How do I carry more?',
+  `<p>Buy the Megingjord belt from Haldor (+150 carry weight). A ridden Lox ignores how much you carry. Don't hoard stone: put chests near where you work.</p>`],
+ ['raids','Monsters keep attacking my base. What do I do?',
+  `<p>Raids start once you've beaten bosses and your base is big enough to count. Build walls, a ditch or a palisade, and make sure your workbench and fires cover the area: monsters don't spawn naturally near them. Tame wolves make good guards.</p>`],
+ ['sleep','When can I sleep?',
+  `<p>Only at night, in a bed with a roof over it. When playing together, everyone online has to be in bed. Claiming a bed also sets where you wake up after dying.</p>`],
+ ['farm','How do I tame animals or start a farm?',
+  `<p>Trap the animal, drop the food it likes and stay close for 30 minutes. Crops need a Cultivator, tilled soil, open sky and the right biome.</p><p>The <a href="farming.html">Farming guide</a> covers boars, wolves, lox, hens, asksvin, every crop and trees.</p>`],
+ ['gear','What armor and weapons should I use?',
+  `<p>The <a href="gear.html">Gear page</a> suggests a set, weapons, shield, food and meads for every biome, with pictures of each armor set.</p>`],
+ ['join','Can I play with you?',
+  `<p>Yes! Message <b>.crucibles</b> on Discord. Details are <a href="#play">just below</a>.</p>`],
+];
+function renderFAQ(){
+  document.getElementById('faqlist').innerHTML = FAQ.map(([id,q,a]) =>
+    `<details id="faq-${id}"><summary>${esc(q)}</summary><div class="a">${a}</div></details>`).join('');
+  const open = id => { const d=document.getElementById(id); if(!d) return; d.open=true; d.scrollIntoView({behavior:'smooth',block:'center'});
+    d.classList.remove('flash'); setTimeout(()=>{ void d.offsetWidth; d.classList.add('flash'); }, 450); };
+  VG.addEntries(FAQ.map(([id,q,a]) => ({ name:q, kind:'FAQ', place:'Guide', ctx:a.replace(/<[^>]+>/g,'').slice(0,120), color:'#d7a64a', go:()=>open('faq-'+id) })));
+  if (/^#faq-/.test(location.hash)) open(location.hash.slice(1));
+}
 function jumpTo(e){
   const sec=document.getElementById(e.where==='top'?'portalkit':e.where); if(!sec) return;
   const n=VG.norm(e.name);
@@ -666,10 +727,11 @@ document.getElementById('copydc').onclick = async e=>{
 
 VG.mountHeader({ current:'guide', sub:`<nav class="pills" id="nav" aria-label="Sections">${
   BIOMES.map((b,i)=>`<a href="#${b.id}"><i style="background:${b.sky[1]}"></i>${i+1}. ${esc(b.name)}</a>`).join('')
-}<a href="#base">Base</a><a href="#gallery">Gallery</a><a href="#play">Play with us</a></nav>` });
+}<a href="#base">Base</a><a href="#gallery">Gallery</a><a href="#faq">FAQ</a><a href="#play">Play with us</a></nav>` });
 VG.initSearch();
 render();
 buildGuideEntries();
+renderFAQ();
 </script>
 </body>
 </html>

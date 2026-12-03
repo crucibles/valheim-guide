@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farming &amp; taming · Valheim Guide</title>
+<meta name="description" content="Valheim farming guide: how to tame and breed boars, wolves, lox, hens and asksvin, plus gardening: crops, seeds, trees and beehives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://static.wikia.nocookie.net">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  section.fs{margin:0 0 64px}
+  .fhero{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:250px;display:flex;align-items:flex-end;margin:26px 0 30px;background:#121418 center/cover}
+  .fhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,13,.05) 30%,rgba(10,11,13,.92))}
+  .fhero > div{position:relative;z-index:1;padding:26px 28px}
+  .fhero .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .fhero h1{font-size:clamp(30px,5vw,48px);color:var(--gold2);margin:4px 0 6px}
+  .fhero p{margin:0;color:#d9d2c3;max-width:640px}
+  .fhero.small{min-height:190px;margin:0 0 18px}
+  .fhero.small h2{font-size:clamp(26px,3.5vw,34px);color:var(--gold2);margin:4px 0 4px}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;counter-reset:st}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;position:relative}
+  .step::before{counter-increment:st;content:counter(st);font-family:Cinzel,serif;font-weight:800;color:#15120c;background:var(--gold);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;margin-bottom:10px}
+  .step h3{margin:0 0 6px;font-size:16px}
+  .step p{margin:0;color:#cfc8b8;font-size:14.5px}
+
+  .animals{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+  @media(max-width:520px){.animals{grid-template-columns:1fr}}
+  .ani{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;min-width:0;scroll-margin-top:calc(var(--navh) + 16px)}
+  .ani.ghost{border-style:dashed;background:transparent}
+  .ahead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .ahead .pt{width:76px;height:76px;border-radius:14px;flex:none}
+  .ahead .role{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .ahead h3{font-family:Cinzel,serif;font-size:24px;color:var(--gold2);margin:1px 0 2px;text-transform:none;letter-spacing:.02em}
+  .ahead h3 a{color:inherit;text-decoration:none}
+  .ahead p{margin:0;color:var(--muted);font-size:14px}
+  .arow{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
+  .arow > b{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:7px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13.5px}
+  a.chip:hover{border-color:rgba(215,166,74,.6);color:var(--gold2)}
+  .chip .ic{width:28px;height:28px;border-radius:50%}
+  .arow ul{margin:0;padding-left:18px;color:#cfc8b8;font-size:14.5px}
+  .arow li{margin:3px 0}
+  .arow .stat{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);padding-top:5px}
+  .arow .stat b{color:var(--text);font-weight:600}
+
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  table.ft{width:100%;border-collapse:collapse;font-size:14.5px;min-width:720px}
+  table.ft th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line)}
+  table.ft td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:middle;color:#d9d2c3}
+  table.ft tr:first-child td{border-top:0}
+  table.ft .nm{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:600}
+  table.ft a.nm:hover{color:var(--gold2)}
+  table.ft .nm .ic{width:36px;height:36px}
+  table.ft .nm .pt{width:40px;height:40px;border-radius:9px}
+  table.ft small{color:var(--muted)}
+  .bdots{display:flex;flex-wrap:wrap;gap:4px}
+  .bdot{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+  .bdot i{width:8px;height:8px;border-radius:50%}
+
+  .rulesg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+  .rule2{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .rule2 h3{margin:0 0 6px;font-size:16px}
+  .rule2 p{margin:0;color:#cfc8b8;font-size:14.5px}
+  .rule2 .chips{margin-top:10px}
+
+  .trees{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .tree{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .tree .tt{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .tree .tt .ic{width:42px;height:42px}
+  .tree .tt b{font-size:16px;display:block}
+  .tree .tt a{color:var(--text);text-decoration:none}
+  .tree .tt a:hover{color:var(--gold2)}
+  .tree dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13.5px}
+  .tree dt{color:var(--muted)}
+  .tree dd{margin:0;color:#d9d2c3}
+
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+  .card ul{margin:0;padding-left:18px;color:#cfc8b8}
+  .card li{margin:5px 0}
+  .card li b{color:var(--text)}
+</style>
+</head>
+<body>
+<header class="site" id="site"></header>
+<main class="wrap" id="main">
+  <div class="fhero" style="background-image:url('https://img2.storyblok.com/fit-in/1920x1080/f/157036/2560x1440/ec2eb4f15a/11-loxriding.png')">
+    <div><div class="k">Farming guide</div><h1>Taming, breeding &amp; gardening</h1>
+      <p>Turn wild boars, wolves, lox, hens and asksvin into a steady supply of meat, leather and mounts, then grow your own carrots, turnips, barley and more so you never have to forage again.</p></div>
+  </div>
+
+  <section class="fs" id="taming">
+    <h2 class="sec">How taming works</h2>
+    <p class="sub">The same four steps work for every wild animal. Taming always takes <b>30 minutes</b> of fed, calm time; only the food changes.</p>
+    <div class="steps">
+      <div class="step"><h3>Trap it</h3><p>Dig a pit with a pickaxe or build a sturdy pen, then let the animal chase you in. Out of sight, it calms down faster and can't wander off. An Abyssal harpoon can drag it in too.</p></div>
+      <div class="step"><h3>Drop its food</h3><p>Drop the right food within its reach. A whole stack is fine: it eats one at a time, then stays fed for 10 minutes. Three pieces are enough if nothing interrupts it.</p></div>
+      <div class="step"><h3>Stay close, stay quiet</h3><p>Taming only runs while you're within about 64 m. Yellow hearts mean progress. A red <b>!</b> (it's angry or scared) pauses it, so hide or step back.</p></div>
+      <div class="step"><h3>Wait 30 minutes</h3><p>A message pops up when it's done. A <span id="whisper">Brew of animal whispers</span> halves the time to 15 minutes. Sleeping doesn't speed it up; it only wastes food.</p></div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><h3>Once it's tame</h3><ul>
+        <li>Press <b>E</b> to pet it, <b>Shift + E</b> to give it a name.</li>
+        <li>It fights wild creatures for you and leaves other tame animals alone.</li>
+        <li>You can only hurt it with a <span id="knife">Butcher knife</span> (or with friendly fire on). That's how you harvest the herd.</li>
+        <li>Keep feeding it: tame animals only heal and breed while fed.</li>
+        <li>Stars (★) stay with it and pass to its babies, so tame starred animals when you can.</li>
+      </ul></div>
+      <div class="card"><h3>Common mistakes</h3><ul>
+        <li><b>Torches near boars.</b> Wild boars are scared of fire and won't eat near it.</li>
+        <li><b>Roof over a lox.</b> A lox won't eat with a roof close above it. Keep its pen open to the sky.</li>
+        <li><b>Starred wolves at dawn.</b> Starred wolves spawn only at night and leave at dawn. Start taming before morning; after the first tick they stay.</li>
+        <li><b>Runestone boars.</b> Boars from runestones and abandoned farms keep trying to walk home. Breed them where they are and move the piglets instead.</li>
+        <li><b>Boats.</b> Animals on a boat can die from a single bump. Breed new ones near the new base if you can.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="fs" id="animals">
+    <h2 class="sec">Animals you can farm</h2>
+    <p class="sub">In the order you'll meet them. Click any food or drop to open its item page.</p>
+    <div class="animals" id="anilist"></div>
+  </section>
+
+  <section class="fs" id="breeding">
+    <h2 class="sec">Breeding</h2>
+    <p class="sub">Two tame, fed, calm animals standing close together earn “love points” (pink hearts). Once there are enough, one gets pregnant and a baby appears a minute or two later. Babies are born tame.</p>
+    <div class="tablewrap"><table class="ft">
+      <thead><tr><th>Animal</th><th>Love points</th><th>Partner within</th><th>Stops breeding at</th><th>Baby</th><th>Grows up in</th></tr></thead>
+      <tbody id="breedtable"></tbody>
+    </table></div>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><h3>Breeding tips</h3><ul>
+        <li><b>Mind the limit.</b> Breeding stops once the pen holds the cap shown above, babies included. Use the Butcher knife on the extras to keep it going.</li>
+        <li><b>Stars carry over.</b> Babies get the stars of the parent that gives birth, so keep your 2★ animals and thin out the 0★ ones.</li>
+        <li><b>Stay nearby.</b> Like taming, breeding only happens while someone is within about 64 m.</li>
+        <li><b>Don't sleep it off.</b> Sleeping doesn't speed up breeding and burns through their food, but babies do keep growing while you sleep or travel.</li>
+      </ul></div>
+      <div class="card"><h3>Eggs: hens and asksvin</h3><ul>
+        <li>Hens and asksvin lay <b>eggs</b> instead of giving birth.</li>
+        <li>Drop each egg <b>on its own</b> (not in a stack) near a fire, under a roof. Hover it to check it says it's warm.</li>
+        <li>It hatches after <b>30 minutes</b>, and the young grow up in 50 more.</li>
+        <li>You can hatch as many eggs as you like; the cap only stops laying.</li>
+        <li>An asksvin egg's number shows the hatchling's stars: 1 = no star, 2 = ★, 3 = ★★.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="fs" id="gardening">
+    <div class="fhero small" style="background-image:url('https://img2.storyblok.com/fit-in/1920x1080/f/157036/1920x1080/a09c36c734/h-h5.jpg')">
+      <div><div class="k">Gardening</div><h2>Planting and growing crops</h2>
+        <p>Craft a Cultivator after the Black Forest and you can grow your own food, mead ingredients and Lox feed.</p></div>
+    </div>
+    <div class="steps" style="margin-bottom:14px">
+      <div class="step"><h3>Make the tools</h3><p>A <span id="cultivator">Cultivator</span> (Forge: 5 Core wood, 5 Bronze) tills soil and plants. A <span id="hoe">Hoe</span> flattens the ground first, which makes neat rows easier.</p></div>
+      <div class="step"><h3>Till the soil</h3><p>With the Cultivator out, pick <b>Cultivate</b> and paint the patch. Crops need tilled soil; trees don't.</p></div>
+      <div class="step"><h3>Plant</h3><p>Open the Cultivator menu and pick a seed. You need the seed or crop in your inventory. Leave about 1 m between plants.</p></div>
+      <div class="step"><h3>Harvest</h3><p>Crops ripen in about 67–83 minutes (2–3 in-game days). Press <b>E</b> on each one, or use a Scythe to sweep a whole field. Picking by hand or with a Scythe trains the Farming skill.</p></div>
+    </div>
+    <div class="rulesg">
+      <div class="rule2"><h3>“Can't grow in this environment”</h3><p>Wrong biome. Each crop only grows in certain biomes (see the table below). The cold Mountains and Deep North and the hot Ashlands stop almost everything, unless the field is under an active Shield generator.</p></div>
+      <div class="rule2"><h3>“Needs an open sky”</h3><p>Anything built above a plant blocks it, no matter how high. In the Mistlands, overhanging rocks count too.</p></div>
+      <div class="rule2"><h3>“Needs more room to grow”</h3><p>Another plant, a building piece or even a rock buried under the soil is too close. Most crops need about 1 m, Magecaps 1.6 m, and trees 4–6 m.</p></div>
+    </div>
+  </section>
+
+  <section class="fs" id="crops">
+    <h2 class="sec">Crops</h2>
+    <p class="sub">Where to find the first seeds, where they grow and what you get back. Carrots, turnips and onions need two steps: plant a <b>seed</b> to grow the vegetable, or plant the <b>vegetable</b> (the “Seed-” option) to get 3 seeds back. Keep about a third of each harvest for seed.</p>
+    <div class="tablewrap"><table class="ft">
+      <thead><tr><th>Crop</th><th>Plant</th><th>Harvest</th><th>Grows in</th><th>First ones from</th><th>Good for</th></tr></thead>
+      <tbody id="croptable"></tbody>
+    </table></div>
+    <div class="card" style="margin-top:14px"><h3>Wild only</h3>
+      <p class="note" style="margin-top:0">These can't be planted. Pick them where they grow; most come back after a while.</p>
+      <div class="chips" id="wildonly"></div></div>
+  </section>
+
+  <section class="fs" id="trees">
+    <h2 class="sec">Planting trees</h2>
+    <p class="sub">Trees are planted with the Cultivator too, but they don't need tilled soil, just a spot cleared of trees, stumps and big rocks. Replant near your base to keep Fine wood and Core wood close by.</p>
+    <div class="trees" id="treelist"></div>
+  </section>
+
+  <section class="fs" id="bees">
+    <h2 class="sec">Bees and honey</h2>
+    <div class="two">
+      <div class="card"><h3>Set up a beehive</h3><ul>
+        <li>Break a wild <b>Bee nest</b> (often in old Meadows houses) to get a <span id="queen">Queen bee</span>. Wear armor or run, because the bees sting.</li>
+        <li>Build a <b>Beehive</b> at the Workbench: 10 Wood and 1 Queen bee.</li>
+        <li>Place it in the Meadows, Black Forest or Plains, mostly open to the sky.</li>
+        <li>Each hive makes about one <span id="honey">Honey</span> every 20 minutes and holds up to 4.</li>
+      </ul></div>
+      <div class="card"><h3>Good to know</h3><ul>
+        <li><b>Queen bees are limited.</b> Each world has only so many wild nests, so turn every Queen bee into a hive.</li>
+        <li><b>Bees sleep</b> at night and in the rain, so honey slows down.</li>
+        <li><b>Honey goes into</b> mead bases, Honey glazed chicken and other foods, and it's a decent early snack on its own.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="fs" id="tips">
+    <h2 class="sec">Farm layout tips</h2>
+    <div class="two">
+      <div class="card"><h3>Fields</h3><ul>
+        <li><b>Fence it.</b> Raids and passing creatures trample and smash crops. A stone wall or a ditch keeps them out.</li>
+        <li><b>One field per biome.</b> Carrots, turnips and onions near home; barley and flax need a Plains field; magecaps and jotun puffs a Mistlands one. All seeds and crops can go through portals.</li>
+        <li><b>Chest by the field.</b> Keep seeds next to the soil so you can replant right after harvesting.</li>
+        <li><b>Vineberries need a wall.</b> Plant them about 1 m from a flat wall and they climb it. They're the fastest crop in the game.</li>
+      </ul></div>
+      <div class="card"><h3>Pens</h3><ul>
+        <li><b>One pen per species,</b> sized for the breeding cap, with a gate you can close behind you.</li>
+        <li><b>Feed in the middle.</b> Drop food in the centre of the pen and they'll gather and breed around it.</li>
+        <li><b>Lox and asksvin smash walls</b> when they fight. Give them room and use a ditch or tough walls.</li>
+        <li><b>Wolves guard bases.</b> Leave a few tame wolves on <i>stay</i> around your farm; they'll chase off greydwarfs and raiders.</li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><b>Fan-made guide.</b> Not affiliated with Iron Gate AB or Coffee Stain Publishing. Taming, breeding and crop numbers come from the <a href="https://valheim.fandom.com/wiki/Taming">Valheim Fandom wiki</a> (text under CC BY-SA), as are the icons; banner art © Iron Gate Studio from the official press kit. Numbers can change with patches. <span id="built"></span></p>
+</div></footer>
+<a class="top" href="#" aria-label="Back to top">↑</a>
+
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+const {VD, esc, BIOME_COLOR, findItem, findMob, itemUrl, mobUrl, icon, portrait} = VG;
+document.getElementById('built').textContent = `Data refreshed ${VD.built}.`;
+
+const chip = n => { const it = findItem(n);
+  return it ? `<a class="chip" href="${itemUrl(it)}">${icon(it,28)}<span>${esc(n)}</span></a>` : `<span class="chip">${icon({name:n},28)}<span>${esc(n)}</span></span>`; };
+const chips = list => `<div class="chips">${list.map(chip).join('')}</div>`;
+const biomeDots = list => `<div class="bdots">${list.map(b => `<span class="bdot"><i style="background:${BIOME_COLOR[b]||'#888'}"></i>${esc(b)}</span>`).join('')}</div>`;
+// inline item links inside prose: <span id="x">Name</span> -> icon + link
+['whisper','knife','cultivator','hoe','queen','honey'].forEach(id => {
+  const el = document.getElementById(id), it = el && findItem(el.textContent);
+  if (it) el.outerHTML = `<a href="${itemUrl(it)}">${esc(el.textContent)}</a>`;
+});
+
+/* ---------- animals (numbers from the wiki's Taming page) ---------- */
+const ANIMALS = [
+ { id:'boar', mob:'Boar', where:'Meadows', when:'From day one',
+   blurb:'Easy to tame and your first source of steady meat and leather.',
+   food:['Raspberries','Blueberries','Mushroom','Carrot','Turnip','Onion'], gives:['Boar meat','Leather scraps'],
+   use:'Meat for early food and Sausages; Leather scraps for armor and the Lox saddle.',
+   tips:['Wild boars run from fire, so put your torches away while taming. Tame ones stop caring.',
+         '2★ boars drop 4 meat and 4 leather each, so they are worth keeping.'] },
+ { id:'wolf', mob:'Wolf', where:'Mountains', when:'After Bonemass',
+   blurb:'Fierce guards and companions that follow you into fights.',
+   food:['Boar meat','Deer meat','Neck tail','Raw fish','Chicken meat','Lox meat','Sausages'], gives:['Wolf meat','Wolf pelt','Wolf fang'],
+   use:'Base guards, or a pet that follows you. Pelts and fangs go into Wolf armor and Fang spears.',
+   tips:['Press E on a tame wolf to switch between follow and stay. Wolves don\'t follow you through portals.',
+         'Starred wolves only spawn at night. Trap one in a pit and feed it before dawn.',
+         'Wolves won\'t eat wolf meat.'] },
+ { id:'lox', mob:'Lox', where:'Plains', when:'After Moder',
+   blurb:'Huge, tough and rideable. A tame lox herd also keeps Deathsquitos busy.',
+   food:['Cloudberries','Barley','Flax'], gives:['Lox meat','Lox pelt'],
+   use:'Ride it with a Lox saddle (Workbench: 10 Leather scraps, 20 Linen thread, 15 Black metal). A ridden lox ignores how much you carry and outruns you.',
+   saddle:'Lox saddle',
+   tips:['They eat from up to 4 m away, so you can toss Cloudberries near a herd and keep your distance.',
+         'No roof close above them, or they won\'t eat.',
+         'An angry lox flattens wood and stone walls. Dig a ditch rather than trusting a fence.'] },
+ { id:'hen', mob:'Hen', where:'From an egg', when:'After Yagluth',
+   blurb:'There are no wild hens: you start with eggs and hatch your own.',
+   food:['Carrot seeds','Turnip seeds','Onion seeds','Beech seeds','Birch seeds','Barley','Dandelion'], gives:['Chicken meat','Feathers','Egg'],
+   use:'Chicken meat for Honey glazed chicken, eggs for Cooked eggs and Mushroom omelettes, feathers for arrows.',
+   tips:['Buy 2 Eggs from Haldor (1500 coins each, after Yagluth), or find them in a chest at the bottom of a Sealed Tower in the Plains.',
+         'Hatch each egg by a fire under a roof. Chicks grow into hens, and two fed hens lay more eggs.',
+         'Hens are tame from birth, so a pen with a roof and a fire is all they need.'] },
+ { id:'asksvin', mob:'Asksvin', where:'Ashlands', when:'After The Queen',
+   blurb:'A fast, lava-proof mount for the Ashlands.',
+   food:['Smoke puff','Vineberry cluster','Fiddlehead'], gives:['Asksvin hide','Asksvin tail','Asksvin egg'],
+   use:'Ride it with an Asksvin saddle (Black forge: 6 Flametal, 20 Linen thread, 4 Morgen sinew). You can cross lava without taking damage, but you can\'t attack while riding.',
+   saddle:'Asksvin saddle',
+   tips:['Like starred wolves, 2★ asksvin only spawn at night and leave at dawn unless trapped or already being tamed.',
+         'They lay eggs. Keep them warm under a roof to hatch.',
+         'In a fight they wreck stone walls around them, so keep them away from your buildings.'] },
+ { id:'moose', mob:'Moose', where:'Deep North', when:'Endgame', ghost:true,
+   blurb:'The wiki lists the Deep North moose as tameable, but its food and breeding details aren\'t documented yet.',
+   food:[], gives:['Moose meat','Moose pelt'], tips:['Try the usual meats and plants from your stores and see what it eats, then let us know on Discord.'] }
+];
+document.getElementById('anilist').innerHTML = ANIMALS.map(a => {
+  const m = findMob(a.mob);
+  const head = m ? `<a href="${mobUrl(m)}" aria-label="${esc(a.mob)}">${portrait(m)}</a>` : `<span class="pt"></span>`;
+  return `<article class="ani${a.ghost?' ghost':''}" id="${a.id}">
+    <div class="ahead">${head}<div><div class="role">${esc(a.where)} · ${esc(a.when)}</div>
+      <h3>${m ? `<a href="${mobUrl(m)}">${esc(a.mob)}</a>` : esc(a.mob)}</h3><p>${esc(a.blurb)}</p></div></div>
+    ${a.food.length ? `<div class="arow"><b>Feed it</b>${chips(a.food)}</div>` : ''}
+    <div class="arow"><b>You get</b>${chips(a.gives)}</div>
+    ${a.use ? `<div class="arow"><b>Use</b><ul><li>${esc(a.use)}</li></ul></div>` : ''}
+    ${a.saddle ? `<div class="arow"><b>Ride</b>${chips([a.saddle])}</div>` : ''}
+    <div class="arow"><b>Tips</b><ul>${a.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+  </article>`;
+}).join('');
+// portraits a little bigger on these cards
+document.querySelectorAll('.ahead .pt').forEach(p => { p.style.width = p.style.height = '76px'; p.style.borderRadius = '14px'; });
+
+/* ---------- breeding table ---------- */
+const BREED = [
+  ['Boar', 4, '3 m', '5 within 10 m', 'Piglet, 1 min after', '50 min'],
+  ['Wolf', 3, '3 m', '4 within 10 m', 'Pup, 1 min after', '50 min'],
+  ['Lox', 4, '8 m', '4 within 20 m', 'Calf, 2 min after', '100 min'],
+  ['Hen', 3, '4 m', '10 within 10 m (hens, chicks and eggs)', 'Egg: 30 min to hatch by a fire', '50 min'],
+  ['Asksvin', 3, '4 m', '10 within 10 m', 'Egg: 30 min to hatch by a fire', '50 min'],
+];
+document.getElementById('breedtable').innerHTML = BREED.map(([n, lp, near, cap, baby, grow]) => {
+  const m = findMob(n);
+  return `<tr><td>${m ? `<a class="nm" href="${mobUrl(m)}">${portrait(m)}${esc(n)}</a>` : esc(n)}</td><td>${lp}</td><td>${esc(near)}</td><td>${esc(cap)}</td><td>${esc(baby)}</td><td>${esc(grow)}</td></tr>`;
+}).join('');
+document.querySelectorAll('#breedtable .pt').forEach(p => { p.style.width = p.style.height = '40px'; p.style.borderRadius = '9px'; });
+
+/* ---------- crops (Cultivator growth chart on the wiki) ---------- */
+const MBP = ['Meadows','Black Forest','Plains'];
+const CROPS = [
+  { crop:'Carrot', plant:'Carrot seeds', get:'1 Carrot (or 3 seeds)', grows:MBP, first:'Carrot seeds on the Black Forest floor', good:'Carrot soup, Deer stew, boar feed, Brew of animal whispers' },
+  { crop:'Turnip', plant:'Turnip seeds', get:'1 Turnip (or 3 seeds)', grows:['Meadows','Black Forest','Swamp','Plains','Mistlands'], first:'Turnip flowers in the Swamp', good:'Turnip stew, Black soup, boar feed' },
+  { crop:'Onion', plant:'Onion seeds', get:'1 Onion (or 3 seeds)', grows:MBP, first:'Abandoned cabins and towers in the Mountains', good:'Onion soup, Brew of animal whispers, boar feed' },
+  { crop:'Barley', plant:'Barley', get:'2 Barley', grows:['Plains'], first:'Fields in Fuling villages', good:'Barley flour (Windmill) for Bread and pies, Fire resistance barley wine, lox and hen feed' },
+  { crop:'Flax', plant:'Flax', get:'2 Flax', grows:['Plains'], first:'Fields in Fuling villages', good:'Linen thread (Spinning wheel) for Padded armor and saddles, lox feed' },
+  { crop:'Jotun puffs', plant:'Jotun puffs', get:'3 Jotun puffs', grows:['Mistlands'], first:'Picked in the Mistlands', good:'Mushroom omelette, Salad, Honey glazed chicken, eitr and stamina meads' },
+  { crop:'Magecap', plant:'Magecap', get:'3 Magecaps', grows:['Mistlands'], first:'Picked in the Mistlands', good:'Eitr foods and Minor eitr mead. Needs 1.6 m of space' },
+  { crop:'Vineberry cluster', plant:'Vineberry seeds', get:'Vineberry clusters, again and again', grows:['Meadows','Black Forest','Swamp','Plains','Mistlands','Ashlands'], first:'Seeds sometimes drop when picking Ashlands vineberries', good:'Ashlands foods and asksvin feed. Plant 1 m from a wall; ready in minutes' },
+];
+document.getElementById('croptable').innerHTML = CROPS.map(c => {
+  const it = findItem(c.crop), seed = findItem(c.plant);
+  return `<tr><td>${it ? `<a class="nm" href="${itemUrl(it)}">${icon(it,36)}${esc(c.crop)}</a>` : esc(c.crop)}</td>
+    <td>${seed && seed !== it ? `<a class="nm" href="${itemUrl(seed)}" style="font-weight:500">${icon(seed,36)}${esc(c.plant)}</a>` : `<small>the crop itself</small>`}</td>
+    <td>${esc(c.get)}</td><td>${biomeDots(c.grows)}</td><td>${esc(c.first)}</td><td><small>${esc(c.good)}</small></td></tr>`;
+}).join('');
+document.getElementById('wildonly').innerHTML = ['Raspberries','Blueberries','Mushroom','Yellow mushroom','Dandelion','Thistle','Cloudberries','Smoke puff','Fiddlehead'].map(chip).join('');
+
+/* ---------- trees ---------- */
+const TREES = [
+  ['Beech','Beech seeds','Beech trees, Meadows', MBP, '50–83 min', '4 m', 'Wood'],
+  ['Birch','Birch seeds','Birch trees, Meadows and Plains', MBP, '83–117 min', '4 m', 'Fine wood'],
+  ['Oak','Acorns','Oak trees, Meadows', MBP, '100–133 min', '6 m', 'Fine wood, Wood'],
+  ['Pine','Pine cone','Pine trees, Black Forest', MBP, '50–83 min', '4 m', 'Core wood'],
+  ['Fir','Fir cone','Fir trees, Black Forest and Mountains', [...MBP,'Mountains'], '50–83 min', '4 m', 'Wood'],
+];
+document.getElementById('treelist').innerHTML = TREES.map(([tree, seed, from, grows, time, space, wood]) => {
+  const it = findItem(seed);
+  return `<div class="tree"><div class="tt">${icon(it || {name:seed},42)}<div><b>${esc(tree)}</b>${it ? `<a href="${itemUrl(it)}"><small>${esc(it.name)}</small></a>` : `<small>${esc(seed)}</small>`}</div></div>
+    <dl><dt>Seeds from</dt><dd>${esc(from)}</dd><dt>Grows in</dt><dd>${esc(grows.join(', '))}</dd><dt>Ready in</dt><dd>${esc(time)}</dd><dt>Spacing</dt><dd>${esc(space)}</dd><dt>Gives</dt><dd>${esc(wood)}</dd></dl></div>`;
+}).join('');
+
+/* ---------- header, sub-nav, search ---------- */
+const NAV = [['taming','Taming'],['animals','Animals'],['breeding','Breeding'],['gardening','Gardening'],['crops','Crops'],['trees','Trees'],['bees','Bees'],['tips','Layout tips']];
+VG.mountHeader({ current:'farming', sub:`<nav class="pills" id="nav" aria-label="Sections">${NAV.map(([id,t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>` });
+VG.initSearch();
+VG.trackSections(document.getElementById('nav'), document.querySelectorAll('section.fs'));
+</script>
+</body>
+</html>
