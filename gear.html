@@ -73,7 +73,7 @@
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
 <script src="assets/data.js?v=6"></script>
-<script src="assets/common.js?v=6"></script>
+<script src="assets/common.js?v=7"></script>
 <script>
 const {VD, esc, norm, BIOMES, BIOME_COLOR, findItem, itemUrl, icon, itemGroup} = VG;
 const BIOME_IDS = {Meadows:'meadows','Black Forest':'blackforest',Swamp:'swamp',Mountains:'mountains',Plains:'plains',Mistlands:'mistlands',Ashlands:'ashlands','Deep North':'deepnorth'};
@@ -197,8 +197,8 @@ VG.trackSections(document.getElementById('nav'), document.querySelectorAll('sect
 function tierHTML(t, i){
   const id = BIOME_IDS[t.biome], col = BIOME_COLOR[t.biome];
   const head = `<div class="tierhead"><span class="n" style="background:${col}">${i+1}</span><div><h2>${esc(t.biome)}</h2><p>${esc(t.goal)}</p></div>
-    <a href="index.html#${id}">${esc(t.biome)} in the guide →</a></div>`;
-  if (t.soon) return `<section class="tier" id="${id}">${head}<div class="soon"><b>Not on the wiki yet.</b> The Deep North's Nord weapons (Bloodgold with Thunderblood or Frostfire Essence), its armor sets from Elaking, Moose, Krigen and Hexen drops, and the Cape of the Caller are new in 1.0 and the Valheim wiki hasn't documented them yet. See the <a href="index.html#deepnorth">Deep North section of the guide</a>; this page fills in when you re-run the data refresh after the wiki catches up.</div></section>`;
+    <a href="guide.html#${id}">${esc(t.biome)} in the guide →</a></div>`;
+  if (t.soon) return `<section class="tier" id="${id}">${head}<div class="soon"><b>Not on the wiki yet.</b> The Deep North's Nord weapons (Bloodgold with Thunderblood or Frostfire Essence), its armor sets from Elaking, Moose, Krigen and Hexen drops, and the Cape of the Caller are new in 1.0 and the Valheim wiki hasn't documented them yet. See the <a href="guide.html#deepnorth">Deep North section of the guide</a>; this page fills in when you re-run the data refresh after the wiki catches up.</div></section>`;
   const sets = (t.sets||[]).map(([n, role], k) => { const s = setInfo(n); return s ? setHTML(s, role, k === 0) : ''; }).join('');
   const block = (title, list) => list.length ? `<div class="card"><h3>${title}</h3><div class="kl">${list.map(kiRow).join('')}</div></div>` : '';
   const shown = new Set();

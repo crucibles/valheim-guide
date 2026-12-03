@@ -72,7 +72,7 @@ function mobRow(m){
 /* ---------- header ---------- */
 function mountHeader({current, sub=''}){
   const h = document.getElementById('site');
-  const L = [['index.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['index.html#gallery','Gallery','gallery'],['index.html#faq','FAQ','faq'],['index.html#play','Play with us','play']];
+  const L = [['index.html','Journey','journey'],['guide.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['guide.html#faq','FAQ','faq'],['guide.html#play','Play with us','play']];
   h.innerHTML = `<div class="wrap bar1">
       <a class="brand" href="index.html">ᚠ Valheim Guide</a>
       <nav class="mainlinks" aria-label="Site">${L.map(([href,t,k]) => `<a href="${href}"${k===current?' class="cur" aria-current="page"':''}>${t}</a>`).join('')}</nav>
@@ -169,7 +169,8 @@ addEntries([
   ['Planting crops','Farming','Carrots, turnips, onions, barley, flax, magecaps','farming.html#crops'],
   ['Planting trees','Farming','Beech, birch, oak, pine and fir saplings','farming.html#trees'],
   ['Beekeeping','Farming','Queen bee, beehive, honey','farming.html#bees'],
-  ['FAQ','Help','Frequently asked questions','index.html#faq'],
+  ['FAQ','Help','Frequently asked questions','guide.html#faq'],
+  ['What to do next','Journey','Progress checklist: next goals, armor set and boss prep','index.html'],
 ].map(([name,kind,ctx,href]) => ({ name, kind, place:'Guide', ctx, href, boost:4 })));
 const known = name => !!(findItem(name) || findMob(name));
 
