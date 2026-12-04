@@ -260,7 +260,7 @@
 </div>
 
 <script src="assets/data.js?v=7"></script>
-<script src="assets/common.js?v=8"></script>
+<script src="assets/common.js?v=9"></script>
 <script src="assets/biomes.js?v=7"></script>
 <script>
 /* Each biome: art colours for the banner, and the guide content.
@@ -474,7 +474,7 @@ function render(){
         ${b.route?`<div class="card c12 new"><h3>Route to the boss</h3><ol>${b.route.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="note">${esc(b.routeNote)}</p></div>`:''}
         ${b.isNew?`<div class="card c12 new"><h3>New in 1.0 · ${esc(b.isNew[0])}</h3><p>${esc(b.isNew[1])}</p></div>`:''}
         <div class="card c6"><h3>Cosmetics</h3><p>${esc(b.cosmetics)}</p></div>
-        <div class="card c6 boss"><h3>Boss prep · ${esc(b.boss)}</h3><p>${esc(b.bossPrep)}</p><p class="note">Power / reward: ${esc(b.power)}</p></div>
+        <div class="card c6 boss"><h3>Boss prep · ${esc(b.boss)}</h3><p>${esc(b.bossPrep)}</p><p class="note">Power / reward: ${esc(b.power)}</p><p class="note"><a href="bosses.html#${({meadows:'eikthyr',blackforest:'elder',swamp:'bonemass',mountains:'moder',plains:'yagluth',mistlands:'queen',ashlands:'fader',deepnorth:'kall'})[b.id]}">Summon items and how to get them →</a></p></div>
         <div class="card c12"><h3>Pictures of the ${esc(b.name)} <span class="count" data-count="${b.id}"></span></h3><div class="strip" data-strip="${b.id}"></div></div>
       </div>
     </section>`);

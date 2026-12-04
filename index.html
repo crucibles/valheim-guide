@@ -158,7 +158,7 @@
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
 <script src="assets/data.js?v=7"></script>
-<script src="assets/common.js?v=8"></script>
+<script src="assets/common.js?v=9"></script>
 <script src="assets/biomes.js?v=7"></script>
 <script>
 const {VD, esc, norm, findItem, findMob, itemUrl, mobUrl, icon, portrait} = VG;
@@ -451,7 +451,8 @@ function nextHTML(c, i){
       <div><h4>${m ? `<a href="${mobUrl(m)}">${esc(b.boss)}</a>` : esc(b.boss)}</h4>
         <p><b>Get ready:</b> ${esc(b.bossPrep)}</p>
         <p><b>Reward:</b> ${esc(b.power)}</p>
-        ${drops.length ? `<div class="drops">${icons(drops, 36)}</div>` : ''}</div></div></div>`;
+        ${drops.length ? `<div class="drops">${icons(drops, 36)}</div>` : ''}
+        <p style="margin-top:8px"><a href="bosses.html#${({meadows:'eikthyr',blackforest:'elder',swamp:'bonemass',mountains:'moder',plains:'yagluth',mistlands:'queen',ashlands:'fader',deepnorth:'kall'})[b.id]}">Summon items and how to get them →</a></p></div></div></div>`;
   return `<div class="story"><div class="ch">Chapter ${i+1} · ${esc(b.name)}</div><h2>${esc(c.title)}</h2>
       <p>${esc(c.intro)}</p>${goalsBlock}
       <div class="links"><a class="btn primary" href="guide.html#${c.id}">${esc(b.name)} guide</a><a class="btn" href="gear.html#${c.id}">Gear for this stage</a>${

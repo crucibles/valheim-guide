@@ -73,7 +73,7 @@ function mobRow(m){
 /* ---------- header ---------- */
 function mountHeader({current, sub=''}){
   const h = document.getElementById('site');
-  const L = [['index.html','Journey','journey'],['guide.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['base.html','Base','base'],['guide.html#faq','FAQ','faq'],['guide.html#play','Play with us','play']];
+  const L = [['index.html','Journey','journey'],['guide.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['bosses.html','Bosses','bosses'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['base.html','Base','base'],['guide.html#faq','FAQ','faq'],['guide.html#play','Play with us','play']];
   h.innerHTML = `<div class="wrap bar1">
       <a class="brand" href="index.html">ᚠ Valheim Guide</a>
       <nav class="mainlinks" aria-label="Site">${L.map(([href,t,k]) => `<a href="${href}"${k===current?' class="cur" aria-current="page"':''}>${t}</a>`).join('')}</nav>
@@ -176,6 +176,15 @@ addEntries([
   ['Crafting station levels','Base','Workbench, Forge, Cauldron, Black forge and Galdr table upgrades','base.html#stations'],
   ['Comfort calculator','Base','Work out your comfort and Rested time','base.html#comfort'],
   ['Building styles','Base','Wood, stone, darkwood, black marble, Grausten, Ashwood','base.html#looks'],
+  ['Boss summon items','Bosses','What every boss needs at its altar and how to get it','bosses.html#summary'],
+  ['Summon Eikthyr','Bosses','2 Deer trophies from deer in the Meadows','bosses.html#eikthyr'],
+  ['Summon The Elder','Bosses','3 Ancient seeds from Greydwarf nests and brutes','bosses.html#elder'],
+  ['Summon Bonemass','Bosses','10 Withered bones from Sunken Crypts','bosses.html#bonemass'],
+  ['Summon Moder','Bosses','3 Dragon eggs from Drake nests','bosses.html#moder'],
+  ['Summon Yagluth','Bosses','5 Fuling totems from Fuling villages','bosses.html#yagluth'],
+  ['Summon The Queen','Bosses','Sealbreaker from 9 fragments in Infested Mines','bosses.html#queen'],
+  ['Summon Fader','Bosses','3 Bells from Bell fragments in Charred Fortresses','bosses.html#fader'],
+  ['Summon Kall Fimbulbringer','Bosses','3 Malicious Blood from Jotun raids','bosses.html#kall'],
 ].map(([name,kind,ctx,href]) => ({ name, kind, place:'Guide', ctx, href, boost:4 })));
 const known = name => !!(findItem(name) || findMob(name));
 
