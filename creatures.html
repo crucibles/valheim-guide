@@ -15,6 +15,72 @@
   .facts .mx{font-size:12px;color:var(--gold2);margin-left:4px;white-space:nowrap}
   .dmgcard{margin-top:16px}
   .dmgcard .filters{margin-bottom:8px}
+  .dmgcard .dbtools input{min-width:0;width:min(360px,100%);font-size:14px;padding:8px 12px}
+  .wdmg th button.sorth{all:unset;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+  .wdmg th button.sorth:hover,.wdmg th button.sorth:focus-visible{color:var(--gold2)}
+  .wdmg th[aria-sort="ascending"],.wdmg th[aria-sort="descending"]{color:var(--gold2)}
+  .wdmg th .ar{font-size:10px}
+  .atk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+  .mv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text)}
+  .mv small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.1}
+  .mv b{font-weight:600;margin-right:4px}
+  .mv i{font-style:normal;color:var(--muted)}
+  svg.ani{flex:none;color:var(--gold2);background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:visible}
+  svg.ani .bl,svg.ani .hd,svg.ani .bow,svg.ani .str,svg.ani .sp,svg.ani .tg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  svg.ani .hd{stroke-width:4}
+  svg.ani .str{stroke-width:1;opacity:.6}
+  svg.ani .tg{stroke:#f1a888;stroke-width:2;opacity:.7}
+  svg.ani .sp{stroke-width:2;opacity:.8}
+  svg.ani .tr{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:3 4;opacity:.35}
+  svg.ani .hd2,svg.ani .hub{fill:currentColor}
+  svg.ani .k-ring{fill:none;stroke:currentColor;stroke-width:2}
+  svg.ani .k-orb{fill:#9fd3ff;opacity:.85}
+  svg.ani g,svg.ani .k-ring,svg.ani .k-orb{transform-box:view-box}
+  .k-combo{transform-origin:14px 34px}
+  .k-over{transform-origin:14px 36px}
+  .k-spin{transform-origin:24px 24px}
+  .k-slam{transform-origin:12px 38px}
+  .k-kick{transform-origin:20px 10px}
+  .k-ring{transform-origin:30px 40px}
+  .k-orb{transform-origin:20px 20px}
+  .k-throw{transform:translate(6px,34px)}
+  @keyframes kCombo{0%{transform:rotate(-70deg)}14%{transform:rotate(25deg)}30%{transform:rotate(25deg)}44%{transform:rotate(-70deg)}60%{transform:rotate(-70deg)}78%{transform:rotate(40deg)}100%{transform:rotate(40deg)}}
+  @keyframes kOver{0%,35%{transform:rotate(-120deg)}55%,100%{transform:rotate(60deg)}}
+  @keyframes kSpark{0%,52%{opacity:0}58%{opacity:1}80%,100%{opacity:0}}
+  @keyframes kThrust{0%,40%{transform:translateX(-4px)}55%{transform:translateX(10px)}75%,100%{transform:translateX(-4px)}}
+  @keyframes kLunge{0%,30%{transform:translateX(-4px);opacity:.6}55%{transform:translateX(18px);opacity:1}80%,100%{transform:translateX(-4px);opacity:.6}}
+  @keyframes kSpin{to{transform:rotate(360deg)}}
+  @keyframes kSlam{0%,40%{transform:rotate(-20deg)}58%,100%{transform:rotate(90deg)}}
+  @keyframes kRing{0%,56%{transform:scale(.3);opacity:0}62%{opacity:1}100%{transform:scale(3.2);opacity:0}}
+  @keyframes kThrow{0%{transform:translate(6px,34px) rotate(-60deg);opacity:1}50%{transform:translate(24px,10px) rotate(0deg)}90%{transform:translate(40px,28px) rotate(50deg);opacity:1}100%{transform:translate(40px,28px) rotate(50deg);opacity:0}}
+  @keyframes kShoot{0%,30%{transform:translateX(0);opacity:1}70%{transform:translateX(22px);opacity:1}71%,100%{transform:translateX(22px);opacity:0}}
+  @keyframes kOrb{0%{transform:translate(0,0) scale(.5);opacity:0}25%{transform:translate(0,0) scale(1);opacity:1}85%{transform:translate(22px,-6px) scale(1.3);opacity:1}100%{transform:translate(24px,-6px) scale(.2);opacity:0}}
+  @keyframes kPunch{0%,20%{transform:translateX(0)}30%{transform:translateX(10px)}45%,55%{transform:translateX(0)}65%{transform:translateX(14px)}85%,100%{transform:translateX(0)}}
+  @keyframes kKick{0%,30%{transform:rotate(0)}55%{transform:rotate(-80deg)}80%,100%{transform:rotate(0)}}
+  .moves .ani .k-combo,.wdmg tr:hover .k-combo{animation:kCombo 1.8s ease-in-out infinite}
+  .moves .ani .k-over,.wdmg tr:hover .k-over{animation:kOver 1.4s cubic-bezier(.6,0,.4,1) infinite}
+  .moves .ani .k-spark,.wdmg tr:hover .k-spark{animation:kSpark 1.4s linear infinite}
+  .ani .k-spark{opacity:0}
+  .moves .ani .k-thrust,.wdmg tr:hover .k-thrust{animation:kThrust 1.1s ease-in-out infinite}
+  .moves .ani .k-lunge,.wdmg tr:hover .k-lunge{animation:kLunge 1.3s ease-in-out infinite}
+  .moves .ani .k-spin,.wdmg tr:hover .k-spin{animation:kSpin 1.2s linear infinite}
+  .moves .ani .k-slam,.wdmg tr:hover .k-slam{animation:kSlam 1.5s cubic-bezier(.6,0,.4,1) infinite}
+  .moves .ani .k-ring,.wdmg tr:hover .k-ring{animation:kRing 1.5s ease-out infinite}
+  .moves .ani .k-throw,.wdmg tr:hover .k-throw{animation:kThrow 1.6s ease-in-out infinite}
+  .moves .ani .k-shoot,.wdmg tr:hover .k-shoot{animation:kShoot 1.3s ease-in infinite}
+  .moves .ani .k-orb,.wdmg tr:hover .k-orb{animation:kOrb 1.5s ease-in-out infinite}
+  .moves .ani .k-punch,.wdmg tr:hover .k-punch{animation:kPunch 1.4s ease-in-out infinite}
+  .moves .ani .k-kick,.wdmg tr:hover .k-kick{animation:kKick 1.4s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){svg.ani *{animation:none!important}}
+  details.moves{margin:4px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:8px 12px}
+  details.moves summary{cursor:pointer;color:var(--gold2);font-weight:600;font-size:14px}
+  .mvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:10px}
+  .mvcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+  .mvcard > b{font-family:Cinzel,serif;color:var(--gold2);font-size:15px}
+  .mvrow{display:flex;gap:10px;align-items:flex-start;margin-top:8px;font-size:13px}
+  .mvrow small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .mvrow .mult{color:var(--gold2);font-weight:600}
+  .mvrow p{margin:2px 0 0;color:var(--muted);font-size:12.5px;line-height:1.4}
   .dmgcard .fl{font-size:12px;color:var(--muted);align-self:center;margin-right:4px}
   .wdmg .mt{color:var(--muted);font-size:13px;white-space:nowrap}
   .wdmg .parts{display:flex;flex-wrap:wrap;gap:4px}
@@ -73,6 +139,58 @@ const madeAt = it => { const s = (it.src||[]).find(Boolean) || '';
   if (/crafting_menu/i.test(s)) return 'No station';
   const lv = it.stats?.['crafting level']; return esc(cap(s)) + (lv ? ` ${esc(lv)}` : ''); };
 
+/* ---------- attack kinds per weapon type ----------
+   From the wiki's weapon-type pages (Swords, Axes, Clubs, Knives, Spears, Polearms, Fists, Pickaxes):
+   each hit deals the weapon's damage times its multiplier. */
+const MOVES = {
+  sword:   ['Swords', [['combo','3-hit combo',[1,1,2],'Wide 90° swings, 2.4 m reach. Hits several enemies at full damage.'], ['thrust','Stab',[3],'Narrow 10° stab with a little more reach (2.7 m). Costs 2× stamina.']]],
+  sword2h: ['Two-handed swords', [['combo','3-hit combo',[1,1,2],'Wide 90° vertical swings, 2.6 m reach. No penalty for hitting several enemies.'], ['thrust','Long thrust',[3],'Long-reaching thrust that outranges most enemies. Costs 2× stamina.']]],
+  axe:     ['Axes', [['combo','3-hit combo',[1,1,2],'90° swings, 2.2 m reach, you step forward on hits 2 and 3.'], ['overhead','Overhead chop',[1.5],'Vertical downward swing. Costs 2× stamina.']]],
+  axe2h:   ['Battleaxes', [['combo','3-hit combo',[1,1,2],'Wide 90° swings, 2.5 m reach, 1.5× stagger. No penalty for hitting several enemies.'], ['thrust','Quick jab',[0.5],'Fast narrow jab with 4× stagger, to break guards. Half the stamina.']]],
+  axedw:   ['Dual axes', [['combo','4-swing combo',[1,1,2,4],'Swings 3 and 4 hit twice (shown as their total).'], ['lunge','Leap and double slash',[1.5],'Jump forward and slash with both axes. Costs 2× stamina.']]],
+  club:    ['Maces', [['combo','3-hit combo',[1,1,1],'90° swings, 2.4 m reach, you step forward with each swing.'], ['overhead','Overhead smash',[2.5],'Narrow 30° smash with 2× stagger and knockback. Costs 2× stamina.']]],
+  club2h:  ['Sledges', [['slam','Ground slam',[1],'Hits everything within 4 m of the impact, 2 m in front of you. No combo.']]],
+  knife:   ['Knives', [['combo','3-hit combo',[1,1,2],'Very fast 60° slashes, 1.8 m reach. You stay in place.'], ['lunge','Leaping stab',[3],'Lunge 5 m forward. Great for sneak attacks. Costs 3× stamina.']]],
+  spear:   ['Spears', [['thrust','Stab',[1],'Fast 40° stab, 1.9 m reach. No combo.'], ['throw','Throw',[1.5],'Throw the spear, then pick it up again. Floats on water.']]],
+  polearm: ['Atgeirs', [['thrust','3-stab combo',[1,1,2],'Long 3.2 m reach, narrow 30° stabs.'], ['spin','Spinning sweep',[1],'Hits everyone around you (360°) with 6× stagger. Best for crowds. Costs 2× stamina.']]],
+  fists:   ['Fists', [['punch','2-punch combo',[1,2],'Punch, then a stronger second punch. 2 m reach.'], ['kick','Kick',[1],'6× stagger and big knockback. Costs 2× stamina.']]],
+  pickaxe: ['Pickaxes', [['overhead','Downward swing',[1],'Narrow 20° swing that can dig into the ground. No secondary attack.']]],
+  bow:     ['Bows', [['shoot','Draw and shoot',[1],'Hold to draw; a full draw gives full damage and accuracy. Adds the arrow\'s damage.']]],
+  crossbow:['Crossbows', [['shoot','Shoot',[1],'Very strong single shot, then reload. Adds the bolt\'s damage.']]],
+  magic:   ['Staffs', [['cast','Cast',[1],'Uses eitr instead of stamina.']]],
+  bomb:    ['Bombs', [['throw','Throw',[1],'Explodes where it lands and hits everything nearby.']]],
+};
+const moveKey = it => { const t = (it.type || '').toLowerCase().trim();
+  return {'sword':'sword','sword 2h':'sword2h','axe':'axe','axe 1h':'axe','axe 2h':'axe2h','axe dw':'axedw','club':'club','club 1h':'club','club 2h':'club2h',
+    'knife':'knife','spear':'spear','polearm':'polearm','fists':'fists','pickaxe':'pickaxe','bow':'bow','crossbow':'crossbow','bomb':'bomb'}[t]
+    || (/magic/.test(t) ? 'magic' : null); };
+/* small drawn animations, one per kind of motion (original art, not game footage) */
+const ANI = {
+  combo:   '<g class="k-combo"><path d="M14 34 L38 14" class="bl"/><path d="M14 34 L19 30" class="hd"/></g><path d="M10 20 A20 20 0 0 1 38 34" class="tr"/>',
+  overhead:'<g class="k-over"><path d="M14 36 L14 10" class="bl"/><path d="M10 12 h8" class="hd"/></g><g class="k-spark"><path d="M30 38 l6 -4 M30 38 l7 1 M30 38 l3 -7" class="sp"/></g>',
+  thrust:  '<g class="k-thrust"><path d="M6 24 L30 24" class="bl"/><path d="M30 24 l-5 -4 M30 24 l-5 4" class="hd"/></g><path d="M36 18 v12" class="tg"/>',
+  lunge:   '<g class="k-lunge"><path d="M6 26 L24 26" class="bl"/><path d="M24 26 l-4 -3 M24 26 l-4 3" class="hd"/><path d="M2 20 h6 M0 32 h6" class="sp"/></g>',
+  spin:    '<circle cx="24" cy="24" r="16" class="tr"/><g class="k-spin"><path d="M24 24 L24 6" class="bl"/><path d="M20 8 h8" class="hd"/></g><circle cx="24" cy="24" r="3" class="hub"/>',
+  slam:    '<g class="k-slam"><path d="M12 38 L12 12" class="bl"/><rect x="6" y="8" width="12" height="8" rx="1.5" class="hd2"/></g><ellipse cx="30" cy="40" rx="4" ry="1.5" class="k-ring"/>',
+  throw:   '<path d="M6 34 Q24 0 42 30" class="tr"/><g class="k-throw"><path d="M-6 0 L6 0" class="bl"/><path d="M6 0 l-3 -2 M6 0 l-3 2" class="hd"/></g>',
+  shoot:   '<path d="M12 8 Q22 24 12 40" class="bow"/><path d="M12 8 L12 40" class="str"/><g class="k-shoot"><path d="M12 24 L26 24" class="bl"/><path d="M26 24 l-4 -3 M26 24 l-4 3" class="hd"/></g>',
+  cast:    '<path d="M8 40 L18 22" class="bl"/><circle cx="19" cy="20" r="3" class="hub"/><circle cx="20" cy="20" r="4" class="k-orb"/>',
+  punch:   '<g class="k-punch"><path d="M6 24 L18 24" class="bl"/><rect x="18" y="19" width="9" height="10" rx="3" class="hd2"/></g>',
+  kick:    '<g class="k-kick"><path d="M20 10 L20 26 L28 38" class="bl"/><path d="M28 38 h6" class="hd"/></g>',
+};
+const ani = (k, px = 26) => `<svg class="ani" viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true">${ANI[k] || ''}</svg>`;
+function movesFor(it, eff, fmt){
+  const mv = MOVES[moveKey(it)]; if (!mv) return '';
+  return `<div class="atk">${mv[1].map(([k, label, hits, note], n) => `<span class="mv" title="${esc(note)}">${ani(k)}<span><small>${n ? 'Secondary' : 'Primary'}</small><b>${esc(label)}</b>
+    ${hits.map(h => fmt(eff * h)).join(' · ')}${hits.length === 1 && hits[0] !== 1 ? ` <i>(×${hits[0]})</i>` : ''}</span></span>`).join('')}</div>`;
+}
+function movesLegend(){
+  return `<details class="moves"><summary>Attack kinds: how each weapon type attacks</summary>
+    <div class="mvgrid">${Object.values(MOVES).map(([name, list]) => `<div class="mvcard"><b>${esc(name)}</b>${list.map(([k, label, hits, note], n) =>
+      `<div class="mvrow">${ani(k, 44)}<div><small>${n ? 'Secondary' : 'Primary'}</small> <b>${esc(label)}</b> <span class="mult">${hits.map(h => '×' + h).join(' · ')}</span><p>${esc(note)}</p></div></div>`).join('')}</div>`).join('')}</div>
+    <p class="note">Multipliers are per hit, from the weapon-type pages on the <a href="${wikiUrl('Weapons')}" target="_blank" rel="noopener">Valheim wiki</a>. The animations are simple drawings of each motion, not game footage.</p></details>`;
+}
+
 function damageTable(m){
   const rows = WEAPONS.map(it => {
     const parts = dmgOf(it).map(([t, v]) => ({t, v, x: mult(m, t)}));
@@ -84,23 +202,45 @@ function damageTable(m){
   const fmt = n => Number.isInteger(n) ? n : n.toFixed(1).replace(/\.0$/, '');
   const part = p => `<span class="dp ${p.x > 1 ? 'up' : p.x === 0 ? 'zero' : p.x < 1 ? 'down' : ''}">${fmt(p.v)} ${cap(p.t)}${p.x !== 1 ? ` <i>×${p.x}</i>` : ''}</span>`;
   const row = r => `<tr><td><a href="${itemUrl(r.it)}">${icon(r.it,30)}${esc(r.it.name)}</a></td><td class="mt">${esc(r.it.type||'')}<br>${madeAt(r.it)}</td>
-    <td><div class="parts">${r.parts.map(part).join('')}${r.cat === 'Bows' ? '<span class="dp">+ arrow or bolt</span>' : ''}</div></td>
+    <td><div class="parts">${r.parts.map(part).join('')}${r.cat === 'Bows' ? '<span class="dp">+ arrow or bolt</span>' : ''}</div>${movesFor(r.it, r.eff, fmt)}</td>
     <td class="n eff ${r.eff > r.base ? 'up' : r.eff < r.base ? 'down' : ''}">${fmt(r.eff)}</td></tr>`;
   const html = `<div class="card dmgcard" id="vsdmg"><h3>Weapon damage vs ${esc(m.name)}</h3>
-    <p class="note" style="margin:0 0 10px">Each weapon's base damage (upgrade level 1) with ${esc(m.name)}'s multipliers applied, best first. Green: it hits harder than normal. Red: it hits for less.</p>
+    <p class="note" style="margin:0 0 10px">Each weapon's base damage (upgrade level 1) with ${esc(m.name)}'s multipliers applied. Search for your weapon, or click a column to sort by it. Under each weapon: its primary and secondary attack with the damage of every hit against ${esc(m.name)} (hover a row to play the moves). Green: it hits harder than normal. Red: it hits for less.</p>
+    <div class="dbtools"><input id="wq" type="search" placeholder="Find your weapon… (e.g. iron sword, bow)" aria-label="Find a weapon"><span class="cnt" id="wcnt"></span></div>
     <div class="filters" id="wf">${CATS.map((c, k) => `<button type="button" data-c="${c}" aria-pressed="${k === 0}">${c}<span>${c === 'All' ? rows.length : rows.filter(r => r.cat === c).length}</span></button>`).join('')}</div>
     <div class="filters" id="ws"><span class="fl">Made at</span>${['Any', ...STATIONS, 'Other'].map((c, k) => `<button type="button" data-s="${c}" aria-pressed="${k === 0}">${c}</button>`).join('')}</div>
-    <table class="loot-t wdmg"><thead><tr><th>Weapon</th><th>Type · made at</th><th>Damage (× multiplier)</th><th>vs ${esc(m.name)}</th></tr></thead><tbody id="wrows"></tbody></table>
+    ${movesLegend()}
+    <table class="loot-t wdmg"><thead><tr>${[['name','Weapon'],['made','Type · made at'],['base','Damage (× multiplier)'],['eff',`vs ${esc(m.name)}`]].map(([k, t]) =>
+      `<th><button type="button" class="sorth" data-k="${k}">${t}<span class="ar"></span></button></th>`).join('')}</tr></thead><tbody id="wrows"></tbody></table>
     <button type="button" class="chip" id="wmore" style="margin-top:10px"></button>
     <p class="note">Bows and crossbows add the damage of the arrow or bolt you load (see Ammo). Real hits also rise with your weapon skill and with each upgrade; poison and fire are dealt over a few seconds.</p></div>`;
   return {html, mount(){
-    let cat = 'All', st = 'Any', all = false;
-    const body = document.getElementById('wrows'), more = document.getElementById('wmore');
-    const draw = () => {
-      const list = rows.filter(r => (cat === 'All' || r.cat === cat) && (st === 'Any' || r.st === st)).sort((a, b) => b.eff - a.eff || b.base - a.base);
-      body.innerHTML = (all ? list : list.slice(0, 15)).map(row).join('') || '<tr><td colspan="4" class="note">No weapons match these filters.</td></tr>';
-      more.hidden = list.length <= 15; more.textContent = all ? 'Show top 15' : `Show all ${list.length}`;
+    let cat = 'All', st = 'Any', all = false, q = '', key = 'eff', dir = -1;
+    const body = document.getElementById('wrows'), more = document.getElementById('wmore'), cnt = document.getElementById('wcnt');
+    const lvl = r => parseInt(r.it.stats?.['crafting level']) || 0;
+    const made = r => { const i = STATIONS.indexOf(r.st); return (i < 0 ? 9 : i) * 10 + lvl(r); };
+    const CMP = {
+      name: (a, b) => a.it.name.localeCompare(b.it.name),
+      made: (a, b) => made(a) - made(b) || a.it.name.localeCompare(b.it.name),
+      base: (a, b) => a.base - b.base || a.eff - b.eff,
+      eff:  (a, b) => a.eff - b.eff || a.base - b.base,
     };
+    const words = s => norm(s).split(/\s+/).filter(Boolean);
+    const hit = r => { if (!q) return true; const hay = norm(`${r.it.name} ${r.it.type || ''} ${r.cat} ${r.st}`); return words(q).every(w => hay.includes(w)); };
+    const draw = () => {
+      const list = rows.filter(r => (cat === 'All' || r.cat === cat) && (st === 'Any' || r.st === st) && hit(r)).sort((a, b) => dir * CMP[key](a, b));
+      const show = all || q ? list : list.slice(0, 15);
+      body.innerHTML = show.map(row).join('') || `<tr><td colspan="4" class="note">${q ? `No weapon matches “${esc(q)}”.` : 'No weapons match these filters.'}</td></tr>`;
+      more.style.display = (q || list.length <= 15) ? "none" : ""; more.textContent = all ? 'Show top 15' : `Show all ${list.length}`;
+      cnt.textContent = q ? `${list.length} found` : '';
+      document.querySelectorAll('#vsdmg .sorth').forEach(b => { const on = b.dataset.k === key;
+        b.closest('th').setAttribute('aria-sort', on ? (dir > 0 ? 'ascending' : 'descending') : 'none');
+        b.querySelector('.ar').textContent = on ? (dir > 0 ? ' ▲' : ' ▼') : ''; });
+    };
+    document.querySelector('#vsdmg thead').addEventListener('click', e => { const b = e.target.closest('.sorth'); if (!b) return;
+      if (b.dataset.k === key) dir = -dir; else { key = b.dataset.k; dir = (key === 'name' || key === 'made') ? 1 : -1; }
+      draw(); });
+    document.getElementById('wq').addEventListener('input', e => { q = e.target.value.trim(); draw(); });
     document.getElementById('wf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       cat = b.dataset.c; all = false; document.querySelectorAll('#wf button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
     document.getElementById('ws').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
