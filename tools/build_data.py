@@ -132,6 +132,19 @@ STAT_KEYS = ["slash", "pierce", "blunt", "chop", "pickaxe", "fire", "frost", "li
              "set effect", "set pieces", "crafting level", "repair level", "buy", "sell"]
 
 
+DMG_TYPES = ["Blunt", "Slash", "Pierce", "Chop", "Pickaxe", "Fire", "Frost", "Lightning", "Poison", "Spirit", "Stagger", "Water"]
+
+
+def dmg_list(raw):
+    """'Blunt, Pierce<br>Fire' -> ['Blunt', 'Pierce', 'Fire'] (known damage types only, wiki order)."""
+    out = []
+    for w in re.split(r"[^A-Za-z]+", plain(raw or "")):
+        t = next((d for d in DMG_TYPES if d.lower() == w.lower()), None)
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
 def parse_item(params, page):
     name = plain(params.get("title") or "") or page
     mats = materials(params.get("materials") or params.get("materials 1") or "")
@@ -153,6 +166,8 @@ def parse_item(params, page):
         "tp": plain(params.get("teleport", "")),
         "mats": mats,
         "stats": stats,
+        # highest quality it can be upgraded to: one "materials N" list per level on the wiki
+        "maxq": max([int(m.group(1)) for k in params for m in [re.fullmatch(r"materials (\d+)", k.strip())] if m] or [1]),
     }
 
 
@@ -240,9 +255,13 @@ def parse_creature(params, text, page):
         "faction": plain(params.get("faction", "")),
         "tame": plain(params.get("tameable", "")),
         "hp": [h for h in hp if h],
-        "weak": plain(" ".join(filter(None, [params.get("veryweak", ""), params.get("weak", "")]))),
-        "resist": plain(" ".join(filter(None, [params.get("resistant", ""), params.get("veryresistant", "")]))),
-        "immune": plain(params.get("immune", "")),
+        # damage modifiers, kept per tier so the site can work out damage (x2 / x1.5 / x0.5 / x0.25 / x0)
+        "mods": {k: dmg_list(params.get(f, "")) for k, f in
+                 (("vweak", "veryweak"), ("weak", "weak"), ("resist", "resistant"), ("vresist", "veryresistant"),
+                  ("immune", "immune"), ("wpweak", "wp weak"))},
+        "weak": ", ".join(dmg_list(params.get("veryweak", "")) + dmg_list(params.get("weak", ""))),
+        "resist": ", ".join(dmg_list(params.get("resistant", "")) + dmg_list(params.get("veryresistant", ""))),
+        "immune": ", ".join(dmg_list(params.get("immune", ""))),
         "stagger": plain(params.get("stagger", "")),
         "weakpoint": plain(params.get("weak point", "")),
         "drops": drops,

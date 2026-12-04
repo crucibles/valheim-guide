@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/site.css?v=9">
 <style>
   section.bs{margin:0 0 64px;scroll-margin-top:calc(var(--navh) + 60px)}
   .fhero{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:260px;display:flex;align-items:flex-end;margin:26px 0 30px;background:#121418 center/cover}
@@ -126,7 +126,7 @@
 
   <section class="bs" id="stations">
     <h2 class="sec">Crafting station levels</h2>
-    <p class="sub">Each upgrade raises its station's level by one, which unlocks better recipes and item upgrades. Build them close to the station, under the same roof. The biome tag shows where you can first get all the materials.</p>
+    <p class="sub">Each upgrade raises its station's level by one, which unlocks better recipes and item upgrades. Under each level you'll find every item it lets you make, and every item you can now upgrade (→ the item level it reaches). Build them close to the station, under the same roof. The biome tag shows where you can first get all the materials.</p>
     <div class="stations" id="stlist"></div>
   </section>
 
@@ -158,10 +158,10 @@
 </div></footer>
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
-<script src="assets/data.js?v=7"></script>
-<script src="assets/common.js?v=9"></script>
+<script src="assets/data.js?v=8"></script>
+<script src="assets/common.js?v=10"></script>
 <script>
-const {VD, esc, norm, findItem, itemUrl, icon, BIOME_COLOR} = VG;
+const {VD, esc, norm, findItem, itemUrl, icon, BIOME_COLOR, craftsAt, craftLevel, craftFooter} = VG;
 const BIOME = ['Meadows','Black Forest','Swamp','Mountains','Plains','Mistlands','Ashlands','Deep North'];
 const bchip = b => `<span class="bchip" style="--c:${BIOME_COLOR[BIOME[b]]}">${BIOME[b]}</span>`;
 const matsText = it => (it.mats || []).map(([n,q]) => `${q} ${n}`).join(', ');
@@ -314,9 +314,11 @@ document.getElementById('stlist').innerHTML = (VD.stations || []).map(st => {
   const base = findItem(st.name); if (!base) return '';
   const ext = st.ext.map(findItem).filter(Boolean).map((it, n) => [it, n]).sort((a, b) => tierOf(a[0]) - tierOf(b[0]) || a[1] - b[1]).map(x => x[0]);
   const levels = [base, ...ext];
-  return `<div class="card st" id="st-${base.id}"><h3><a href="${itemUrl(base)}">${icon(base,46)}</a><a href="${itemUrl(base)}">${esc(base.name)}</a><small>max level ${levels.length}</small></h3>
+  const c = craftsAt(st.name, levels.length);
+  return `<div class="card st" id="st-${base.id}"><h3><a href="${itemUrl(base)}">${icon(base,46)}</a><a href="${itemUrl(base)}">${esc(base.name)}</a><small>max level ${levels.length}${c.list.length ? ` · ${c.list.length} recipes` : ''}</small></h3>
     <ol class="lvls">${levels.map((it, n) => `<li><span class="lv">Lv ${n + 1}</span><a href="${itemUrl(it)}">${icon(it,36)}</a><b><a href="${itemUrl(it)}">${esc(it.name)}</a></b>${tierOf(it) <= 7 ? bchip(tierOf(it)) : '<span></span>'}
-      <span class="lm">${n ? '' : 'The station itself: '}${matLinks(it)}</span></li>`).join('')}</ol></div>`;
+      <span class="lm">${n ? '' : 'The station itself: '}${matLinks(it)}</span>${craftLevel(c, n + 1)}</li>`).join('')}</ol>
+    ${craftFooter(c, base.name)}</div>`;
 }).join('');
 
 /* ---------- comfort calculator ---------- */

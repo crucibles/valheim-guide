@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/site.css?v=9">
 <style>
   .gl-list{display:flex;flex-direction:column;gap:8px}
   .gl-row{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -79,10 +79,10 @@
 </div></footer>
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
-<script src="assets/data.js?v=7"></script>
-<script src="assets/common.js?v=9"></script>
+<script src="assets/data.js?v=8"></script>
+<script src="assets/common.js?v=10"></script>
 <script>
-const {VD, esc, norm, GROUPS, itemGroup, findItem, findMob, itemById, itemUrl, mobUrl, wikiUrl, icon, portrait, rank, entry} = VG;
+const {VD, esc, norm, GROUPS, itemGroup, findItem, findMob, itemById, itemUrl, mobUrl, wikiUrl, icon, portrait, rank, entry, craftsAt, craftLevel, craftFooter} = VG;
 VG.mountHeader({current:'items'});
 VG.initSearch();
 document.getElementById('built').textContent = `Data refreshed ${VD.built}.`;
@@ -283,11 +283,13 @@ function stationCard(i){
   const ext = st.ext.map(findItem).filter(Boolean).map((it, n) => [it, n]).sort((a, b) => stationTier(a[0]) - stationTier(b[0]) || a[1] - b[1]).map(x => x[0]);
   const levels = [base, ...ext].filter(Boolean);
   const bchip = it => { const b = stationTier(it); return b > 7 ? '' : biomeChip(b); };
-  return `<div class="card" id="levels"><h3>${esc(base ? base.name : st.name)} levels <span class="count">· ${levels.length} levels</span></h3>
-    <p class="note" style="margin:0 0 12px">Build each upgrade close to the ${esc(st.name.toLowerCase())}, under the same roof. Each one raises its level by one and unlocks better recipes and item upgrades.</p>
+  const c = craftsAt(st.name, levels.length);
+  return `<div class="card" id="levels"><h3>${esc(base ? base.name : st.name)} levels <span class="count">· ${levels.length} levels${c.list.length ? ` · ${c.list.length} recipes` : ''}</span></h3>
+    <p class="note" style="margin:0 0 12px">Build each upgrade close to the ${esc(st.name.toLowerCase())}, under the same roof. Each one raises its level by one. Under every level: the items it lets you craft, and the items you can now upgrade (→ the item level they reach).</p>
     <ol class="lvls">${levels.map((it, n) => `<li class="${it === i ? 'me' : ''}"><span class="lv">Lv ${n + 1}</span>
       <a href="${itemUrl(it)}">${icon(it,40)}<b>${esc(it.name)}</b></a>${bchip(it)}
-      <span class="lm">${it.mats.map(([m,q]) => { const x = findItem(m); return `${x ? `<a href="${itemUrl(x)}" title="${esc(x.name)}">${icon(x,22)}</a>` : ''}${q} ${x ? esc(x.name) : esc(m)}`; }).join(', ')}</span></li>`).join('')}</ol>
+      <span class="lm">${it.mats.map(([m,q]) => { const x = findItem(m); return `${x ? `<a href="${itemUrl(x)}" title="${esc(x.name)}">${icon(x,22)}</a>` : ''}${q} ${x ? esc(x.name) : esc(m)}`; }).join(', ')}</span>${craftLevel(c, n + 1)}</li>`).join('')}</ol>
+    ${craftFooter(c, base ? base.name : st.name)}
     <p class="note">The biome is where you can first get every material. See the <a href="base.html#stations">Base page</a> for all stations side by side.</p></div>`;
 }
 function collectCard(i){
@@ -396,12 +398,13 @@ function showItem(i){
     <div class="detail">
       <div class="stack">
         ${i.about ? `<div class="card"><p>${esc(i.about)}</p></div>` : ''}
+        ${stationOf(i) && norm(stationOf(i).name) === norm(i.name) ? stationCard(i) : ''}
         ${i.mats?.length ? `<div class="card"><h3>Recipe${st['crafting level'] ? ` <span class="count">· station level ${esc(st['crafting level'])}</span>` : ''}</h3><div class="mats">${i.mats.map(([n,q]) => {
           const it = findItem(n); return it ? `<a class="mat" href="${itemUrl(it)}">${icon(it,38)}<div><b>${esc(it.name)}</b><small>× ${q}</small></div></a>`
             : `<div class="mat">${icon({name:n},38)}<div><b>${esc(n)}</b><small>× ${q}</small></div></div>`; }).join('')}</div>
           ${unlockNote(i)}</div>` : ''}
         ${upgradeCard(i)}
-        ${stationCard(i)}
+        ${stationOf(i) && norm(stationOf(i).name) === norm(i.name) ? '' : stationCard(i)}
         ${collectCard(i)}
         ${!isCraft(i) && GATHER[norm(i.name)] ? `<div class="card"><h3>How to get it</h3><div class="gl-list">${gatherRow({it:i, n:i.name, q:1}).replace('<span class="qty">× 1</span>','')}</div></div>` : ''}
         ${drops.length ? `<div class="card"><h3>Dropped by <span class="count">· ${drops.length}</span></h3><table class="loot-t">

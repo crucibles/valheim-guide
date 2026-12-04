@@ -221,6 +221,53 @@ function initSearch(){
   });
 }
 
+/* ---------- what each crafting-station level lets you make ----------
+   A recipe needs the station at its "crafting level"; each upgrade of the item needs one level more
+   (Iron sword: Forge 2 to make, Forge 3/4/5 for item levels 2/3/4). */
+const CRAFT = {};
+VD.items.forEach(it => { if (it.kind === 'structure' || it.kind === 'stub') return;
+  new Set((it.src || []).map(norm)).forEach(k => (CRAFT[k] ||= []).push(it)); });
+const gOrder = it => { const g = GROUPS.indexOf(itemGroup(it)); return g < 0 ? 99 : g; };
+const byGroup = (a, b) => gOrder(a[0] || a) - gOrder(b[0] || b) || (a[0] || a).name.localeCompare((b[0] || b).name);
+function craftsAt(stName, maxLv){
+  const list = CRAFT[norm(stName)] || [];
+  const newAt = {}, upAt = {}, capped = new Set(), guessed = new Set();
+  list.forEach(it => {
+    const raw = parseInt(it.stats?.['crafting level']);
+    if (!raw) guessed.add(it.name);
+    const cl = Math.max(1, raw || 1);
+    (newAt[cl] ||= []).push(it);
+    for (let q = 2; q <= (it.maxq || 1); q++) {
+      let need = cl + q - 1;
+      if (need > maxLv) { need = maxLv; capped.add(it.name); }
+      (upAt[need] ||= []).push([it, q]);
+    }
+  });
+  Object.values(newAt).forEach(l => l.sort(byGroup));
+  Object.values(upAt).forEach(l => l.sort(byGroup));
+  const leveled = list.some(it => parseInt(it.stats?.['crafting level']) > 1);
+  return {list, newAt, upAt, capped, guessed: leveled ? guessed : new Set(), leveled, maxLv};
+}
+const craftChip = (c, it, q) => { const g = c.guessed.has(it.name);
+  return `<a class="ci${g ? ' guess' : ''}" href="${itemUrl(it)}" title="${esc(it.name)}${q ? ` to item level ${q}` : ''}${g ? ' (level not on the wiki)' : ''}">${icon(it,22)}${esc(it.name)}${q ? `<span class="q">→ ${q}</span>` : ''}</a>`; };
+/* the block under one level: new recipes + upgrades it unlocks */
+function craftLevel(c, lv, open = true){
+  if (!c.leveled) return '';
+  const a = c.newAt[lv] || [], u = c.upAt[lv] || [];
+  if (!a.length && !u.length) return '';
+  const sum = [a.length && `${a.length} new recipe${a.length > 1 ? 's' : ''}`, u.length && `${u.length} upgrade${u.length > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
+  return `<details class="cr"${open ? ' open' : ''}><summary>Unlocks: ${sum}</summary>
+    ${a.length ? `<div class="crl">${a.map(it => craftChip(c, it)).join('')}</div>` : ''}
+    ${u.length ? `<div class="crh">Upgrades (→ item level)</div><div class="crl">${u.map(([it, q]) => craftChip(c, it, q)).join('')}</div>` : ''}</details>`;
+}
+/* notes + the flat list for stations whose recipes have no levels on the wiki (Cauldron) */
+function craftFooter(c, stLabel){
+  return `${!c.leveled && c.list.length ? `<details class="cr all" open><summary>Recipes made here: ${c.list.length}</summary><div class="crl">${[...c.list].sort(byGroup).map(it => craftChip(c, it)).join('')}</div>
+      <p class="note">The wiki doesn't say which ${esc(stLabel)} level each of these needs.</p></details>` : ''}
+    ${c.guessed.size ? `<p class="note">Dotted items (${c.guessed.size}): the wiki doesn't list the level they need, so they're shown at level 1.</p>` : ''}
+    ${c.capped.size ? `<p class="note">${c.capped.size} items would need a level above ${c.maxLv} for their last upgrade, so those upgrades are shown at level ${c.maxLv}.</p>` : ''}`;
+}
+
 window.VG = { VD, esc, norm, BIOMES, BIOME_COLOR, GROUPS, itemGroup, findItem, findMob, itemById, mobById, itemUrl, mobUrl, wikiUrl,
-  icon, portrait, mobRow, mobBiome, bossFirst, mountHeader, trackSections, initSearch, addEntries, rank, entry, known };
+  icon, portrait, mobRow, mobBiome, bossFirst, mountHeader, trackSections, initSearch, addEntries, rank, entry, known, craftsAt, craftLevel, craftFooter };
 })();
