@@ -356,6 +356,10 @@ let done = {};
 try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { done = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch {} };
 const bossId = c => c.id + '-boss';
+/* goals ticked since the page opened stay in "What's next" (shown done) so they can be unticked again */
+const kept = new Set();
+/* up to `max` goals still to do, plus the ticked ones kept on screen, in chapter order */
+const pick = (list, max) => { let n = 0; return (list || []).filter(g => done[g[0]] ? kept.has(g[0]) : n++ < max); };
 
 /* ---------- helpers ---------- */
 const icons = (names, px) => names.map(n => findItem(n)).filter(Boolean)
@@ -423,19 +427,20 @@ function render(){
 function nextHTML(c, i){
   const b = B[c.id], m = findMob(b.boss);
   const todo = c.goals.filter(g => !done[g[0]]);
-  const show = todo.slice(0, 4);
-  const goalsBlock = todo.length
-    ? `<h3>Your next goals</h3>${show.map(g => goalHTML(c, g)).join('')}
-       ${todo.length > show.length ? `<div class="more">+ ${todo.length - show.length} more in this chapter. <a href="#ch-${c.id}" data-open="${c.id}">See all</a></div>` : ''}`
-    : `<h3>You're ready</h3><p style="margin:0 0 8px;color:#d9d2c3">Every goal in this chapter is done. Gather your friends, eat your best three foods and go fight <b>${esc(b.boss)}</b>.</p>`;
+  const show = pick(c.goals, 4), hidden = todo.length - show.filter(g => !done[g[0]]).length;
+  const goalsBlock = (todo.length
+    ? `<h3>Your next goals</h3>`
+    : `<h3>You're ready</h3><p style="margin:0 0 8px;color:#d9d2c3">Every goal in this chapter is done. Gather your friends, eat your best three foods and go fight <b>${esc(b.boss)}</b>.</p>`)
+    + show.map(g => goalHTML(c, g)).join('')
+    + (hidden > 0 ? `<div class="more">+ ${hidden} more in this chapter. <a href="#ch-${c.id}" data-open="${c.id}">See all</a></div>` : '');
   // side quests: what's left of this chapter's base and farm goals, plus anything skipped in earlier chapters
   const left = list => (list||[]).filter(g => !done[g[0]]);
   const earlier = CHAPTERS.slice(0, i).reduce((a, x) => a + left(x.base).length + left(x.farm).length, 0);
-  const sb = left(c.base).slice(0, 3), sf = left(c.farm).slice(0, 3);
+  const sb = pick(c.base, 3), sf = pick(c.farm, 3);
   const sideCard = (c.base || c.farm) ? `<div class="card sidecard"><h3>Side quests: base &amp; farm</h3>${
       sb.length ? `<div class="sideh" style="margin-top:0">Base</div>${sb.map(g => goalHTML(c, g)).join('')}` : ''}${
       sf.length ? `<div class="sideh">Farming</div>${sf.map(g => goalHTML(c, g)).join('')}` : ''}${
-      !sb.length && !sf.length ? `<p class="note" style="margin:0">Your base and farm are up to date for this chapter.</p>` : ''}
+      !left(c.base).length && !left(c.farm).length ? `<p class="note" style="margin:0">Your base and farm are up to date for this chapter.</p>` : ''}
       ${earlier ? `<p class="note">${earlier} side goal${earlier>1?'s':''} left in earlier chapters. <a href="#checklist">See the checklist</a></p>` : ''}
       <p class="note" style="margin-bottom:0"><a href="farming.html">Farming guide</a> · <a href="base.html">Base guide</a></p></div>` : '';
   const set = c.set && setInfo(c.set[0]);
@@ -468,7 +473,7 @@ function finishedHTML(){
 /* ---------- events ---------- */
 document.addEventListener('change', e => {
   const cb = e.target.closest('input[type=checkbox][data-id]'); if (!cb) return;
-  if (cb.checked) done[cb.dataset.id] = true; else delete done[cb.dataset.id];
+  if (cb.checked) { done[cb.dataset.id] = true; kept.add(cb.dataset.id); } else delete done[cb.dataset.id];
   save();
   const scrollY0 = window.scrollY;
   render();
