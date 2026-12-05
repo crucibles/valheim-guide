@@ -235,7 +235,7 @@ def upgrade_order(text):
 
 def parse_creature(params, text, page):
     drops = []
-    for _, body in find_templates(text, r"drop row"):
+    for _, body in find_templates(text, r"drop[ _]row"):
         p = split_params(body)
         it = plain(p.get("item", ""))
         if it:
@@ -246,7 +246,7 @@ def parse_creature(params, text, page):
     if not hp[0]:
         hp = [plain(params.get("health", ""))]
     intro = re.sub(r"\{\{[\s\S]*?\}\}\n", "", text.split("==")[0], count=0)
-    intro = plain(re.sub(r"\{\{infobox creature[\s\S]*", "", intro, flags=re.I)) if "{{" not in intro else plain(intro)
+    intro = plain(re.sub(r"\{\{infobox[ _]creature[\s\S]*", "", intro, flags=re.I)) if "{{" not in intro else plain(intro)
     return {
         "name": page,
         "page": page,
@@ -345,10 +345,10 @@ def main():
         if page not in contents:
             continue
         text, redirects = contents[page]
-        found = list(find_templates(text, r"infobox (?:item|weapon|armor|trinket)"))
+        found = list(find_templates(text, r"infobox[ _](?:item|weapon|armor|trinket)"))
         for kind, body in found:
             it = parse_item(split_params(body), page)
-            it["kind"] = kind.split()[-1].lower()
+            it["kind"] = re.split(r"[ _]", kind)[-1].lower()
             if len(found) == 1:
                 it["about"] = first_paragraph(text)
                 for r in redirects:
@@ -395,12 +395,14 @@ def main():
         if page not in contents:
             continue
         text, redirects = contents[page]
-        boxes = list(find_templates(text, r"infobox creature"))
+        boxes = list(find_templates(text, r"infobox[ _]creature"))
         if not boxes:
             continue
         m = parse_creature(split_params(boxes[0][1]), text, page)
         m["boss"] = page in bosses
         m["about"] = first_paragraph(text)
+        if re.search(r"\bonly\b[^.]*\bconsole commands?\b", m["about"], re.I):
+            continue  # cut content you can only spawn with console commands (Hive, Riktig fuling…)
         for r in redirects:
             alias.setdefault(r.lower(), m["name"].lower())
         mobs.append(m)
