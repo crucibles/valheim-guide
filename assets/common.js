@@ -30,9 +30,16 @@ const itemUrl = i => `items.html?id=${encodeURIComponent(i.id)}`;
 const mobUrl  = m => `creatures.html?id=${encodeURIComponent(m.id)}`;
 const wikiUrl = page => `https://valheim.fandom.com/wiki/${encodeURIComponent(String(page).replace(/ /g,'_'))}`;
 
-const GROUPS = ['Materials','Food','Meads','Weapons','Armor & shields','Ammo','Tools','Trinkets','Seeds','Trophies','Crafting stations','Furniture','Building'];
+const GROUPS = ['Materials','Food','Meads','Weapons','Armor & shields','Ammo','Tools','Transport','Trinkets','Seeds','Trophies','Crafting stations','Furniture','Building'];
+// boats, the cart, portals and mount saddles: anything that moves you or your cargo
+const isTransport = i => /\b(sailing|transport)\b|teleports players/i.test(i.usage || '') || /saddle$/i.test(i.name);
+// the wiki types these "Misc" or "Tool"; give them a type that says what they are
+VD.items.forEach(i => { if (!isTransport(i)) return;
+  const u = i.usage || '';
+  i.type = /saddle$/i.test(i.name) ? 'Saddle' : /sailing/i.test(u) ? 'Boat' : /teleports/i.test(u) ? 'Portal' : 'Cart'; });
 function itemGroup(i){
   const t = (i.type||'').toLowerCase(), k = i.kind;
+  if (isTransport(i)) return 'Transport';
   if (k === 'structure') return t === 'crafting' ? 'Crafting stations' : t === 'furniture' || /^fire/i.test(i.stats?.comfort || '') ? 'Furniture' : 'Building';
   if (t === 'trophy') return 'Trophies';
   if (/mead/.test(t)) return 'Meads';

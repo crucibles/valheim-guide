@@ -73,7 +73,7 @@
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
 <script src="assets/data.js?v=8"></script>
-<script src="assets/common.js?v=10"></script>
+<script src="assets/common.js?v=11"></script>
 <script>
 const {VD, esc, norm, BIOMES, BIOME_COLOR, findItem, itemUrl, icon, itemGroup} = VG;
 const BIOME_IDS = {Meadows:'meadows','Black Forest':'blackforest',Swamp:'swamp',Mountains:'mountains',Plains:'plains',Mistlands:'mistlands',Ashlands:'ashlands','Deep North':'deepnorth'};
@@ -121,7 +121,7 @@ const SEED = [
  ['Silver ore','Silver','Obsidian','Crystal','Onion','Onion seeds','Dragon egg','Freeze gland','Wolf pelt','Wolf fang','Fenris hair','Red jute'],
  ['Black metal scrap','Black metal','Barley','Barley flour','Flax','Linen thread','Cloudberries','Needle','Lox pelt','Tar'],
  ['Black marble','Yggdrasil wood','Sap','Soft tissue','Black core','Refined eitr','Carapace','Mandible','Scale hide','Magecap','Jotun puffs','Royal jelly','Blue jute','Bilebag'],
- ['Flametal ore','Flametal','Grausten','Ashwood','Sulfur stone','Proustite powder','Charred bone','Molten core','Celestial feather','Morgen sinew','Asksvin hide','Fiddlehead','Vineberry cluster','Smoke puff','Charcoal resin'],
+ ['Flametal ore','Flametal','Grausten','Ashwood','Sulfur stone','Proustite powder','Charred bone','Molten core','Celestial feather','Morgen sinew','Asksvin hide','Fiddlehead','Vineberry cluster','Smoke puff','Charcoal resin','Ceramic plate'],
  ['Bloodgold','Timberwood']
 ];
 const TIER = new Map();
@@ -204,6 +204,7 @@ function tierHTML(t, i){
   const shown = new Set();
   const lists = [['Weapons & ammo', pick(t.weapons,'weapons',i,4)], ['Shields', pick(t.shields,'shields',i,1)], ['Tools', pick(t.tools,'tools',i,0)],
                  ['Food', pick(t.food,'food',i,3)], ['Meads', pick(t.meads,'meads',i,0)]];
+  lists.push(['Transport', VD.items.filter(x => crafted(x) && tierOf(x) === i && itemGroup(x) === 'Transport').sort((a,b) => a.name.localeCompare(b.name))]);
   lists.forEach(([,l]) => l.forEach(x => shown.add(x)));
   (t.sets||[]).forEach(([n]) => setInfo(n)?.pieces.forEach(p => shown.add(p)));
   const rest = VD.items.filter(x => crafted(x) && tierOf(x) === i && !shown.has(x) && ['Weapons','Ammo','Armor & shields','Tools','Food','Meads','Trinkets'].includes(itemGroup(x)) && !/base/i.test(x.type))
