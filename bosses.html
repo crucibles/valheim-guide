@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=11">
 <style>
   section.fs{margin:0 0 64px}
   .dbhead p b{color:var(--text)}
@@ -123,6 +123,7 @@
 
 <script src="assets/data.js?v=9"></script>
 <script src="assets/common.js?v=11"></script>
+<script src="assets/loadouts.js?v=1"></script>
 <script src="assets/biomes.js?v=7"></script>
 <script>
 const {VD, esc, BIOME_COLOR, findItem, findMob, itemUrl, mobUrl, icon, portrait} = VG;
@@ -274,6 +275,7 @@ document.getElementById('bosslist').innerHTML = BOSSES.map((b, i) => {
         <div class="blk"><b>Forsaken Power</b><p>${esc(GB[b.biome].power)}</p></div>
       </div>
     </div>
+    <div class="lo-boss">${VL.loadoutHTML(biome, {explore:false})}${m ? VL.vsCard(m) : ''}</div>
   </article>`;
 }).join('');
 

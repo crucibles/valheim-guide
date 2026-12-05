@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://img2.storyblok.com">
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=11">
 <style>
   /* hero */
   header.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
@@ -261,6 +261,7 @@
 
 <script src="assets/data.js?v=9"></script>
 <script src="assets/common.js?v=11"></script>
+<script src="assets/loadouts.js?v=1"></script>
 <script src="assets/biomes.js?v=7"></script>
 <script>
 /* Each biome: art colours for the banner, and the guide content.
@@ -471,6 +472,7 @@ function render(){
         ${mobs.length?`<div class="card c12"><h3>Creatures and loot <span class="count">· ${mobs.length}</span><a href="creatures.html?biome=${encodeURIComponent(b.name)}">All ${esc(b.name)} creatures →</a></h3><div class="mobgrid">${mobs.map(VG.mobRow).join('')}</div>${b.id==='deepnorth'?'<p class="note">The wiki is still documenting the Deep North, so more of its creatures will appear here as it fills in.</p>':''}</div>`:''}
         <div class="card c8"><h3>Craft<a href="gear.html#${b.id}">Suggested gear &amp; sets →</a></h3><ul>${b.craft.map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>${b.dungeons?`<p class="note">Dungeons: ${esc(b.dungeons)}</p>`:''}</div>
         <div class="card c4"><h3>Base upgrades</h3>${list(b.base)}</div>
+        <div class="card c12"><h3>Loadout: what to eat and carry<a href="gear.html#${b.id}-creatures">Best weapon vs each creature →</a></h3>${VL.loadoutHTML(b.name)}</div>
         ${b.route?`<div class="card c12 new"><h3>Route to the boss</h3><ol>${b.route.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="note">${esc(b.routeNote)}</p></div>`:''}
         ${b.isNew?`<div class="card c12 new"><h3>New in 1.0 · ${esc(b.isNew[0])}</h3><p>${esc(b.isNew[1])}</p></div>`:''}
         <div class="card c6"><h3>Cosmetics</h3><p>${esc(b.cosmetics)}</p></div>

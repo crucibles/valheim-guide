@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=11">
 <style>
   .mcard small.wk{color:#a7e2b0;margin-top:2px}
   .facts .mx{font-size:12px;color:var(--gold2);margin-left:4px;white-space:nowrap}
@@ -106,6 +106,7 @@
 
 <script src="assets/data.js?v=9"></script>
 <script src="assets/common.js?v=11"></script>
+<script src="assets/loadouts.js?v=1"></script>
 <script>
 const {VD, esc, norm, BIOMES, BIOME_COLOR, findItem, findMob, mobById, itemUrl, mobUrl, wikiUrl, icon, portrait, mobBiome, bossFirst, rank, entry} = VG;
 VG.mountHeader({current:'creatures'});
@@ -335,6 +336,7 @@ function showMob(m){
           <p class="note">Amounts per kill for normal, 1-star and 2-star versions; a % is the chance to drop. Click an item for its uses and recipes.</p>`
           : '<p class="note" style="margin:0">The wiki lists no drops for this creature yet.</p>'}</div>
         ${m.about ? `<div class="card"><p>${esc(m.about)}</p></div>` : ''}
+        ${VL.vsCard(m)}
       </div>
       <div class="stack">
         <div class="card"><h3>Details</h3>${rows(facts)}</div>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=11">
 <style>
   /* armor-by-biome chart */
   .chart{position:relative;margin:8px 0 6px}
@@ -74,6 +74,7 @@
 
 <script src="assets/data.js?v=9"></script>
 <script src="assets/common.js?v=11"></script>
+<script src="assets/loadouts.js?v=1"></script>
 <script>
 const {VD, esc, norm, BIOMES, BIOME_COLOR, findItem, itemUrl, icon, itemGroup} = VG;
 const BIOME_IDS = {Meadows:'meadows','Black Forest':'blackforest',Swamp:'swamp',Mountains:'mountains',Plains:'plains',Mistlands:'mistlands',Ashlands:'ashlands','Deep North':'deepnorth'};
@@ -111,29 +112,8 @@ const TIERS = [
  { biome:'Deep North', goal:'The final biome. Nord gear from Bloodgold.', soon:true }
 ];
 
-/* ---------- tier of every craftable item ----------
-   Raw materials get the biome they come from (seed list or the creatures that drop them);
-   anything crafted takes the latest tier among its ingredients. */
-const SEED = [
- ['Wood','Stone','Flint','Resin','Raspberries','Mushroom','Dandelion','Honey','Queen bee','Feathers','Leather scraps','Deer hide'],
- ['Copper','Tin','Copper ore','Tin ore','Core wood','Fine wood','Blueberries','Thistle','Carrot','Carrot seeds','Ancient seed','Surtling core','Coal','Bronze','Troll hide','Bone fragments','Greydwarf eye'],
- ['Scrap iron','Iron','Ancient bark','Guck','Chain','Turnip','Turnip seeds','Bloodbag','Entrails','Ooze','Withered bone','Root','Iron nails'],
- ['Silver ore','Silver','Obsidian','Crystal','Onion','Onion seeds','Dragon egg','Freeze gland','Wolf pelt','Wolf fang','Fenris hair','Red jute'],
- ['Black metal scrap','Black metal','Barley','Barley flour','Flax','Linen thread','Cloudberries','Needle','Lox pelt','Tar'],
- ['Black marble','Yggdrasil wood','Sap','Soft tissue','Black core','Refined eitr','Carapace','Mandible','Scale hide','Magecap','Jotun puffs','Royal jelly','Blue jute','Bilebag'],
- ['Flametal ore','Flametal','Grausten','Ashwood','Sulfur stone','Proustite powder','Charred bone','Molten core','Celestial feather','Morgen sinew','Asksvin hide','Fiddlehead','Vineberry cluster','Smoke puff','Charcoal resin','Ceramic plate'],
- ['Bloodgold','Timberwood']
-];
-const TIER = new Map();
-SEED.forEach((names,t) => names.forEach(n => { const it = findItem(n); if (it) TIER.set(it.id, t); }));
-const BI = Object.fromEntries(TIERS.map((t,i) => [t.biome, i]));
-VD.mobs.forEach(m => { const t = Math.min(...(m.biomes||[]).map(b => BI[b] ?? 99)); if (t > 7) return;
-  (m.drops||[]).forEach(d => { const it = findItem(d.item); if (it && !TIER.has(it.id) && !/coin|trophy/i.test(it.name)) TIER.set(it.id, t); }); });
-for (let pass = 0; pass < 8; pass++) VD.items.forEach(i => {
-  const ts = (i.mats||[]).map(([n]) => { const it = findItem(n); return it ? TIER.get(it.id) : undefined; }).filter(x => x !== undefined);
-  if (ts.length) TIER.set(i.id, Math.max(TIER.get(i.id) ?? 0, ...ts));
-});
-const tierOf = i => TIER.get(i.id);
+/* tier of every craftable item: shared with the other pages (assets/loadouts.js) */
+const tierOf = VL.tierOf;
 
 /* ---------- helpers ---------- */
 const DMG = ['slash','pierce','blunt','fire','frost','lightning','poison','spirit'];
@@ -194,24 +174,30 @@ main.innerHTML = `
 drawChart();
 VG.trackSections(document.getElementById('nav'), document.querySelectorAll('section.tier'));
 
+function food(biome){ return `<div class="card lo-wide"><h3>What to eat</h3>${VL.loadoutHTML(biome, {carry:false})}</div>`; }
+function fights(biome){ const tb = VL.vsTable(biome);
+  return tb ? `<div class="card lo-wide" id="${BIOME_IDS[biome]}-creatures"><h3>Creatures here: what to hit them with</h3>${tb}</div>` : ''; }
 function tierHTML(t, i){
   const id = BIOME_IDS[t.biome], col = BIOME_COLOR[t.biome];
   const head = `<div class="tierhead"><span class="n" style="background:${col}">${i+1}</span><div><h2>${esc(t.biome)}</h2><p>${esc(t.goal)}</p></div>
     <a href="guide.html#${id}">${esc(t.biome)} in the guide →</a></div>`;
-  if (t.soon) return `<section class="tier" id="${id}">${head}<div class="soon"><b>Not on the wiki yet.</b> The Deep North's Nord weapons (Bloodgold with Thunderblood or Frostfire Essence), its armor sets from Elaking, Moose, Krigen and Hexen drops, and the Cape of the Caller are new in 1.0 and the Valheim wiki hasn't documented them yet. See the <a href="guide.html#deepnorth">Deep North section of the guide</a>; this page fills in when you re-run the data refresh after the wiki catches up.</div></section>`;
+  if (t.soon) return `<section class="tier" id="${id}">${head}<div class="soon"><b>Not on the wiki yet.</b> The Deep North's Nord weapons (Bloodgold with Thunderblood or Frostfire Essence), its armor sets from Elaking, Moose, Krigen and Hexen drops, and the Cape of the Caller are new in 1.0 and the Valheim wiki hasn't documented them yet. See the <a href="guide.html#deepnorth">Deep North section of the guide</a>; this page fills in when you re-run the data refresh after the wiki catches up.</div>${food(t.biome)}${fights(t.biome)}</section>`;
   const sets = (t.sets||[]).map(([n, role], k) => { const s = setInfo(n); return s ? setHTML(s, role, k === 0) : ''; }).join('');
   const block = (title, list) => list.length ? `<div class="card"><h3>${title}</h3><div class="kl">${list.map(kiRow).join('')}</div></div>` : '';
   const shown = new Set();
   const lists = [['Weapons & ammo', pick(t.weapons,'weapons',i,4)], ['Shields', pick(t.shields,'shields',i,1)], ['Tools', pick(t.tools,'tools',i,0)],
-                 ['Food', pick(t.food,'food',i,3)], ['Meads', pick(t.meads,'meads',i,0)]];
+                 ['Meads', pick(t.meads,'meads',i,0)]];
   lists.push(['Transport', VD.items.filter(x => crafted(x) && tierOf(x) === i && itemGroup(x) === 'Transport').sort((a,b) => a.name.localeCompare(b.name))]);
   lists.forEach(([,l]) => l.forEach(x => shown.add(x)));
+  [...VL.LOAD[t.biome].eat, ...VL.LOAD[t.biome].bossEat, ...(VL.LOAD[t.biome].mage || [])].map(findItem).filter(Boolean).forEach(x => shown.add(x));
   (t.sets||[]).forEach(([n]) => setInfo(n)?.pieces.forEach(p => shown.add(p)));
   const rest = VD.items.filter(x => crafted(x) && tierOf(x) === i && !shown.has(x) && ['Weapons','Ammo','Armor & shields','Tools','Food','Meads','Trinkets'].includes(itemGroup(x)) && !/base/i.test(x.type))
     .sort((a,b) => itemGroup(a).localeCompare(itemGroup(b)) || a.name.localeCompare(b.name));
   return `<section class="tier" id="${id}">${head}
     <div class="sets">${sets}</div>
     <div class="kit">${lists.map(([h,l]) => block(h,l)).join('')}</div>
+    ${food(t.biome)}
+    ${fights(t.biome)}
     ${rest.length ? `<details class="more"><summary>Everything else you can craft at this stage (${rest.length})</summary><div class="tiles">${rest.map(x =>
       `<a class="tile" href="${itemUrl(x)}">${icon(x,42)}<div><b>${esc(x.name)}</b><small>${esc(x.type || itemGroup(x))}</small></div></a>`).join('')}</div></details>` : ''}
   </section>`;

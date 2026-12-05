@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=11">
 <style>
   .jhero{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);margin:26px 0 22px;background:#121418 center 30%/cover}
   .jhero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,13,.92) 0%,rgba(10,11,13,.6) 55%,rgba(10,11,13,.1))}
@@ -159,6 +159,7 @@
 
 <script src="assets/data.js?v=9"></script>
 <script src="assets/common.js?v=11"></script>
+<script src="assets/loadouts.js?v=1"></script>
 <script src="assets/biomes.js?v=7"></script>
 <script>
 const {VD, esc, norm, findItem, findMob, itemUrl, mobUrl, icon, portrait} = VG;
@@ -455,6 +456,7 @@ function nextHTML(c, i){
   const bossCard = `<div class="card"><h3>Next boss</h3><div class="boss">${m ? `<a href="${mobUrl(m)}">${portrait(m)}</a>` : portrait({name:b.boss})}
       <div><h4>${m ? `<a href="${mobUrl(m)}">${esc(b.boss)}</a>` : esc(b.boss)}</h4>
         <p><b>Get ready:</b> ${esc(b.bossPrep)}</p>
+        ${VL.LOAD[b.name] ? `<p style="margin-bottom:6px"><b>Eat for the fight:</b></p>${VL.foodHTML(VL.LOAD[b.name].bossEat)}` : ''}
         <p><b>Reward:</b> ${esc(b.power)}</p>
         ${drops.length ? `<div class="drops">${icons(drops, 36)}</div>` : ''}
         <p style="margin-top:8px"><a href="bosses.html#${({meadows:'eikthyr',blackforest:'elder',swamp:'bonemass',mountains:'moder',plains:'yagluth',mistlands:'queen',ashlands:'fader',deepnorth:'kall'})[b.id]}">Summon items and how to get them →</a></p></div></div></div>`;
