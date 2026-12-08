@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status effects · Valheim Guide</title>
+<meta name="description" content="Valheim status effects explained: what Rested, Wet, Cold, Freezing, Encumbered, Burning, Poison and every other buff and debuff does, where it comes from and how to get rid of it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://static.wikia.nocookie.net">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=11">
+<style>
+  section.ss{margin:0 0 60px}
+  .fhero{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:230px;display:flex;align-items:flex-end;margin:26px 0 30px;background:#121418 center/cover}
+  .fhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,13,.1) 20%,rgba(10,11,13,.93))}
+  .fhero > div{position:relative;z-index:1;padding:26px 28px}
+  .fhero .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .fhero h1{font-size:clamp(30px,5vw,48px);color:var(--gold2);margin:4px 0 6px}
+  .fhero p{margin:0;color:#d9d2c3;max-width:660px}
+
+  .sx{display:inline-grid;place-items:center;flex:none;border-radius:10px;background:radial-gradient(circle at 50% 40%,#262b33,#121418);border:1px solid var(--line);overflow:hidden}
+  .sx img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+  .sx .gl{font-family:Cinzel,serif;color:var(--muted);font-weight:800}
+
+  /* the two big ones */
+  .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+  .bigc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;min-width:0;border-top:3px solid var(--c)}
+  .bigc .hd{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .bigc .hd h3{font-family:Cinzel,serif;font-size:26px;color:var(--gold2);margin:0}
+  .bigc .hd p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .bigc h4{margin:14px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .bigc ul{margin:0;padding-left:18px;color:#d9d2c3;font-size:14.5px}
+  .bigc li{margin:4px 0}
+  .bigc li b{color:var(--text)}
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+  .chain .st{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 10px 5px 5px}
+  .chain .st b{display:block;color:var(--text);font-size:13.5px;line-height:1.2}
+  .chain .st small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
+  .chain .ar{color:var(--gold);font-weight:600}
+  .nums{display:flex;flex-wrap:wrap;gap:6px}
+  .num{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap}
+  .num.up{color:#9fd99a;border-color:rgba(120,200,110,.35)}
+  .num.dn{color:#f0a48a;border-color:rgba(224,96,44,.4)}
+
+  /* regen table */
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  table.rt{width:100%;border-collapse:collapse;font-size:14.5px;min-width:680px}
+  table.rt th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line)}
+  table.rt td{padding:9px 14px;border-top:1px solid var(--line);color:#d9d2c3;vertical-align:middle}
+  table.rt tr:first-child td{border-top:0}
+  table.rt .nm{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:600;text-decoration:none}
+  table.rt a.nm:hover{color:var(--gold2)}
+  .p{font-variant-numeric:tabular-nums;font-weight:600}
+  .p.up{color:#9fd99a}.p.dn{color:#f0a48a}.p.z{color:var(--muted);font-weight:400}
+
+  /* effect cards */
+  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+  .tools input{flex:1;min-width:200px;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font:inherit;font-size:15px}
+  .tools input:focus{outline:none;border-color:rgba(215,166,74,.6)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{background:var(--panel);border:0;padding:8px 13px;cursor:pointer;color:var(--muted);font-size:14px}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--panel2);color:var(--gold2)}
+  .grp{margin:0 0 34px;scroll-margin-top:calc(var(--navh) + 60px)}
+  .grp h3.gt{font-family:Inter,sans-serif;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 4px;font-weight:600}
+  .grp p.gs{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+  .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+  @media(max-width:420px){.fxs{grid-template-columns:1fr}}
+  .fx{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:var(--radius);padding:14px 16px;min-width:0;scroll-margin-top:calc(var(--navh) + 60px)}
+  .fx:target{box-shadow:0 0 0 2px rgba(215,166,74,.55)}
+  .fx .hd{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+  .fx .hd h4{margin:0;font-size:17px;font-family:Inter,sans-serif;font-weight:600;color:var(--text)}
+  .fx .tag{display:inline-block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:1px 8px;margin-top:2px;border:1px solid var(--c);color:var(--c)}
+  .fx .from{font-size:13.5px;color:var(--muted);margin:0 0 6px}
+  .fx ul{margin:0;padding-left:18px;font-size:14.5px;color:#d9d2c3}
+  .fx li{margin:3px 0}
+  .fx .tip{margin:8px 0 0;font-size:14px;color:#d9d2c3;background:var(--panel2);border-radius:9px;padding:7px 10px}
+  .fx .tip b{color:var(--gold2)}
+  .fx .chips,.bigc .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 2px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px}
+  a.chip:hover{border-color:rgba(215,166,74,.6);color:var(--gold2)}
+  .chip .ic{width:24px;height:24px;border-radius:50%}
+  .empty{color:var(--muted);display:none}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+  .card ul{margin:0;padding-left:18px;color:#cfc8b8}
+  .card li{margin:5px 0}
+  .card li b{color:var(--text)}
+</style>
+</head>
+<body>
+<header class="site" id="site"></header>
+<main class="wrap" id="main">
+  <div class="fhero" style="background-image:url('https://img2.storyblok.com/fit-in/1600x900/f/157036/2187x1225/acc0a9b7b9/about-bg.jpg')">
+    <div><div class="k">Status effects</div><h1>Rested, Wet, Cold &amp; the rest</h1>
+      <p>The little icons by your minimap: what each one does, where it comes from, and how to get rid of the bad ones.</p></div>
+  </div>
+
+  <section class="ss" id="basics">
+    <h2 class="sec">The two that matter most</h2>
+    <p class="sub">Rested makes you much stronger; Wet quietly takes it away. Most deaths in the Swamp and Mountains start with one of these.</p>
+    <div class="big" id="bigtwo"></div>
+  </section>
+
+  <section class="ss" id="regen">
+    <h2 class="sec">Regeneration at a glance</h2>
+    <p class="sub">How each effect changes the speed your health, stamina and eitr come back. Effects stack: Wet and Cold together cut health regen by 75%.</p>
+    <div class="tablewrap"><table class="rt">
+      <thead><tr><th>Effect</th><th>Health regen</th><th>Stamina regen</th><th>Eitr regen</th><th>Also</th></tr></thead>
+      <tbody id="regentable"></tbody>
+    </table></div>
+  </section>
+
+  <section class="ss" id="all">
+    <h2 class="sec">Every status effect</h2>
+    <p class="sub">Grouped by where you'll run into them. Click an item to open its page.</p>
+    <div class="tools">
+      <input id="fxq" type="search" placeholder="Filter effects… (e.g. wet, swamp, cape)" aria-label="Filter status effects" autocomplete="off">
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-k="all" class="on">All</button><button type="button" data-k="good">Good</button><button type="button" data-k="bad">Bad</button>
+      </div>
+    </div>
+    <div id="groups"></div>
+    <p class="empty" id="noneleft">No effect matches that filter.</p>
+  </section>
+
+  <section class="ss" id="tips">
+    <h2 class="sec">Tips</h2>
+    <div class="two">
+      <div class="card"><h3>Before a fight</h3><ul>
+        <li><b>Get Rested first.</b> Sit by a fire under a roof for 20 seconds. It doubles stamina regen for the whole fight.</li>
+        <li><b>Dry off before you go.</b> Wet blocks Resting, and in the Mountains it cancels your cape's cold protection.</li>
+        <li><b>Carry a campfire.</b> 5 stone and 2 wood, built inside a dungeon entrance, gives a 10-minute Rested buff on the spot.</li>
+        <li><b>Match the mead to the boss.</b> Poison resistance for Bonemass, Frost resistance for Moder, Fire resistance for Fader.</li>
+      </ul></div>
+      <div class="card"><h3>Not on this page</h3><ul>
+        <li><b>Meads</b> (healing, stamina, resistances) also show as status icons. See the <a href="items.html">Items</a> page, Meads group.</li>
+        <li><b>Forsaken powers</b> from boss trophies are status effects too. See <a href="bosses.html">Bosses</a>.</li>
+        <li><b>Comfort</b> sets how long Rested lasts. Use the <a href="base.html#comfort">comfort calculator</a> to plan your bedroom.</li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><b>Fan-made guide.</b> Not affiliated with Iron Gate AB or Coffee Stain Publishing. Effect numbers and icons come from the <a href="https://valheim.fandom.com/wiki/Status_effects">Valheim Fandom wiki</a> (text under CC BY-SA); banner art © Iron Gate Studio from the official press kit. Numbers can change with patches. <span id="built"></span></p>
+</div></footer>
+<a class="top" href="#" aria-label="Back to top">↑</a>
+
+<script src="assets/data.js?v=9"></script>
+<script src="assets/common.js?v=12"></script>
+<script>
+const {VD, esc, findItem, itemUrl, icon} = VG;
+document.getElementById('built').textContent = `Data refreshed ${VD.built}.`;
+
+const WIKI_IMG = 'https://static.wikia.nocookie.net/valheim/images/';
+const sx = (path, name, px) => `<span class="sx" style="width:${px}px;height:${px}px">${path
+  ? `<img src="${WIKI_IMG}${path}/revision/latest" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'gl',textContent:'${esc(name[0])}'}))">`
+  : `<span class="gl">${esc(name[0])}</span>`}</span>`;
+const chip = (n, label) => { const it = findItem(n);
+  return it ? `<a class="chip" href="${itemUrl(it)}">${icon(it,24)}<span>${esc(label || it.name)}</span></a>` : `<span class="chip">${icon({name:n},24)}<span>${esc(label || n)}</span></span>`; };
+const chips = list => list && list.length ? `<div class="chips">${list.map(x => Array.isArray(x) ? chip(...x) : chip(x)).join('')}</div>` : '';
+const COLOR = { good:'#7cc47a', bad:'#e0602c', foe:'#c9a3ff' };
+const TAG = { good:'Buff', bad:'Debuff', foe:'On enemies' };
+
+/* icon paths on the wiki's image host */
+const IC = {
+  Rested:'d/d9/Rested.png', Resting:'b/be/Resting.png', Shelter:'7/72/Shelter.png', Fire:'2/2e/Firepit_asset.png',
+  Wet:'b/be/Wet.png', Cold:'6/6b/Cold.png', Freezing:'c/c6/Cold_lvl2.png', CorpseRun:'b/b2/CorpseRun.png', SoftDeath:'0/09/SoftDeath.png',
+  Burning:'4/45/Burning.png', Poison:'0/05/Poison.png', Frost:'6/60/Frost.png', Lightning:'8/86/Lightning.png', Smoked:'1/15/Smoked.png',
+  Tarred:'c/c4/Tarred.png', Slimed:'a/a2/Slimed.png', Sick:'0/06/Bukeperries.png', Encumbered:'d/d7/Encumbered.png',
+  Immobilized:'7/7a/Immobilized.png', Harpoon:'c/cd/Abyssal_Harpoon.png', Megingjord:'3/3c/Megingjord.png', Feather:'3/34/Feather_fall.png',
+  Wishbone:'b/bc/Wishbone.png', Wisplight:'4/42/Wisplight.png', Wind:'c/cb/Asksvin_cloak.png', Fishing:'f/f9/Fishing_hat.png',
+  Barrier:'4/4b/Magic_Barrier.png', Bear:'f/f9/Headdress_of_the_Bear.png', Lox:'a/a4/Lox_fur_hood.png', Troll:'4/48/Troll_Leather_Helmet.png',
+  Root:'8/8e/Root_Mask.png', Fenris:'f/f5/Fenris_Hood.png', Vilebone:'7/7c/Vilebone_Visage.png',
+};
+const FROST_GEAR = ['Wolf fur cape','Wolf hide chestpiece','Lox cape','Feather cape','Asksvin cloak','Ashen cape','Fenris coat','Frost resistance mead'];
+
+/* ---------- the two big ones ---------- */
+const st = (k, name, sub) => `<span class="st">${sx(IC[k], name, 30)}<span><b>${esc(name)}</b><small>${esc(sub)}</small></span></span>`;
+document.getElementById('bigtwo').innerHTML = `
+  <div class="bigc" id="rested" style="--c:${COLOR.good}">
+    <div class="hd">${sx(IC.Rested,'Rested',64)}<div><h3>Rested</h3><p>You feel rested. Health and stamina come back faster.</p></div></div>
+    <div class="nums"><span class="num up">Health regen +50%</span><span class="num up">Stamina regen +100%</span><span class="num up">Eitr regen +100%</span><span class="num up">Skill XP +50%</span></div>
+    <h4>How to get it</h4>
+    <div class="chain">${st('Shelter','Shelter','roof over you')}<span class="ar">+</span>${st('Fire','Fire','sit near a lit fire')}<span class="ar">→</span>${st('Resting','Resting','for 20 seconds')}<span class="ar">→</span>${st('Rested','Rested','7 min + comfort')}</div>
+    <ul style="margin-top:10px">
+      <li>Sit (<b>X</b>) by any fire, or stand by one under a roof. After <b>20 seconds</b> of Resting you become Rested. Sleeping in a bed works too.</li>
+      <li>It lasts <b>7 minutes + 1 minute per comfort level</b>, up to about <b>29 minutes</b> in a fully furnished room.</li>
+      <li>Resting stops if you're <b>Wet</b>, burning, freezing or poisoned, or if an enemy comes close. A fueled <b>Hot tub</b> works even when you're wet.</li>
+      <li>It ends when you log out, so get it again after you join.</li>
+    </ul>
+    <h4>Make it last longer</h4>
+    <ul><li>Comfort comes from the best piece of each kind near your fire: fire, bed, chair, table, rug, banner and more. See the <a href="base.html#comfort">comfort calculator</a>.</li></ul>
+    ${chips(['Campfire','Hearth','Bed','Hot tub'])}
+  </div>
+  <div class="bigc" id="wet" style="--c:${COLOR.bad}">
+    <div class="hd">${sx(IC.Wet,'Wet',64)}<div><h3>Wet</h3><p>Rain or water. Slower regen and you can't rest.</p></div></div>
+    <div class="nums"><span class="num dn">Health regen −25%</span><span class="num dn">Stamina regen −15%</span><span class="num dn">Eitr regen −15%</span><span class="num dn">Frost damage ×1.5</span><span class="num dn">Lightning damage ×1.5</span><span class="num up">Fire damage ×0.5</span></div>
+    <h4>What it does</h4>
+    <ul>
+      <li>Lasts <b>2 minutes</b> after you leave the rain or water. The timer is frozen while you stand in rain or water above your waist, and refills each time you get wet again.</li>
+      <li><b>Blocks Resting and beds</b>, so you can't get Rested while wet.</li>
+      <li><b>Cancels cold protection</b>: in the Mountains a wet Viking freezes even in a Wolf fur cape.</li>
+      <li>In the <b>Swamp</b> it rains all the time, so you're wet everywhere except under a roof.</li>
+    </ul>
+    <h4>How to dry off</h4>
+    <ul>
+      <li>Get under a <b>roof</b>: rain stops wetting you and the timer runs down.</li>
+      <li>Stand by a <b>fire</b>: you dry <b>10× faster</b> (it doesn't help while you're still in the rain).</li>
+      <li>Being on fire dries you 60× faster, but that's not really a plan.</li>
+    </ul>
+    ${chips(['Campfire','Hot tub'])}
+  </div>`;
+
+/* ---------- regen table ---------- */
+const R = (v) => v == null ? '<span class="p z">–</span>' : `<span class="p ${v > 0 ? 'up' : 'dn'}">${v > 0 ? '+' : '−'}${Math.abs(v)}%</span>`;
+const REGEN = [
+  ['Resting','Resting', 200, 300, 300, 'Turns into Rested after 20 s'],
+  ['Rested','Rested', 50, 100, 100, '+50% skill XP'],
+  ['Bear','Berserk (Bear set)', 30, 15, null, '+10% slash and chop damage; take 25% more physical damage'],
+  ['Vilebone','Vilebone wrath (Vilebone set)', 20, 40, null, '+20% blunt and pierce damage; take 25% more physical damage'],
+  ['Wet','Wet', -25, -15, -15, 'Frost and lightning hurt 1.5×'],
+  ['Cold','Cold', -50, -25, -25, 'Night without warm gear'],
+  ['Freezing','Freezing', -100, -60, -60, '1 damage per second'],
+  ['Sick','Feeling sick', -100, -100, null, 'Also slows you and throws up your food'],
+  ['Encumbered','Encumbered', null, -100, null, 'No running, jumping, dodging or blocking'],
+];
+document.getElementById('regentable').innerHTML = REGEN.map(([k, n, h, s, e, also]) =>
+  `<tr><td><a class="nm" href="#fx-${k}">${sx(IC[k], n, 34)}${esc(n)}</a></td><td>${R(h)}</td><td>${R(s)}</td><td>${R(e)}</td><td><small>${esc(also)}</small></td></tr>`).join('');
+
+/* ---------- every effect ----------
+   kind: good | bad | foe (something you put on enemies). items: chips under "From". */
+const GROUPS = [
+  { id:'g-rest', title:'Rest & recovery', sub:'Getting your strength back at a fire, and the help you get after dying.', fx:[
+    { k:'Resting', n:'Resting', kind:'good', from:'Sitting near a fire, or standing by one under a roof, with no enemies near.',
+      does:['Health regen +200%, stamina and eitr regen +300%','After 20 seconds you get Rested'],
+      tip:'Not while Wet, burning, freezing or poisoned.' },
+    { k:'Rested', n:'Rested', kind:'good', from:'20 seconds of Resting, or sleeping in a bed.',
+      does:['Health regen +50%, stamina and eitr regen +100%','Skills level 50% faster','Lasts 7 min + 1 min per comfort level'],
+      tip:'See <a href="#rested">Rested</a> above for how to make it last.' },
+    { k:'Shelter', n:'Shelter', kind:'good', from:'A roof over you (about 80% covered).',
+      does:['Rain stops making you Wet','Needed to Rest by a fire when standing, to sleep, and to use most crafting stations','Turns Freezing into the milder Cold'] },
+    { k:'Fire', n:'Fire (warmth)', kind:'good', from:'Standing near a lit fire, a working smelter or a charcoal kiln.', items:['Campfire','Hearth'],
+      does:['Removes Cold and stops Freezing','Dries you 10× faster (not while in rain)','Needed for Resting'] },
+    { k:'CorpseRun', n:'Corpse run', kind:'good', from:'Taking everything back from your grave.',
+      does:['Running and jumping cost 75% less stamina','+150 carry weight','5 health per second','Take much less physical damage','Lasts 50 seconds'],
+      tip:'Take <b>all</b> items. Leave or add anything and the grave stays, and you get no bonus.' },
+    { k:'SoftDeath', n:'No skill drain', kind:'good', from:'Dying.',
+      does:['For 10 minutes, dying again costs no skill levels','Stays even if you log out'],
+      tip:'A safe window to try the corpse run again.' },
+  ]},
+  { id:'g-weather', title:'Weather & cold', sub:'The biome effects. Mountains and Swamp are built around these.', fx:[
+    { k:'Wet', n:'Wet', kind:'bad', from:'Rain, or swimming. Always raining in the Swamp.',
+      does:['Health regen −25%, stamina and eitr regen −15%','Blocks Resting and beds','Frost and lightning hurt 1.5×, fire only 0.5×','Lasts 2 minutes after you dry out'],
+      tip:'<b>Fix:</b> get under a roof, then stand by a fire to dry 10× faster.' },
+    { k:'Cold', n:'Cold', kind:'bad', from:'Being outside at night without warm gear, or Freezing while under a roof.', items:FROST_GEAR.slice(0,3),
+      does:['Health regen −50%','Stamina and eitr regen −25%'],
+      tip:'<b>Fix:</b> stand near a fire, or wear anything with frost resistance. Being on fire does <i>not</i> warm you up.' },
+    { k:'Freezing', n:'Freezing', kind:'bad', from:'The Mountains, fighting Moder, and the Drake raid.', items:FROST_GEAR,
+      does:['No health regen at all','Stamina and eitr regen −60%','1 damage every second'],
+      tip:'<b>Fix:</b> wear any one of the items above or drink the mead. It only works while you\'re dry, so don\'t swim to a mountain.' },
+  ]},
+  { id:'g-hazard', title:'Combat & hazards', sub:'What enemies, the ground and your own bad decisions do to you.', fx:[
+    { k:'Burning', n:'Burning', kind:'bad', from:'Fire damage: Surtlings, fire arrows, Fuling shamans, Ashlands creatures, lava.', items:['Fire resistance barley wine'],
+      does:['Damage over 5 seconds','Dries you off 60× faster','Does not stop Cold'],
+      tip:'Being Wet halves fire damage. Tar or slime doubles it.' },
+    { k:'Poison', n:'Poison', kind:'bad', from:'Poison damage: Blobs, Greydwarf shamans and Bonemass.', items:['Poison resistance mead'],
+      does:['Damage over time, shown by a green haze'],
+      tip:'<b>Fix:</b> Poison resistance mead halves both the damage and how long it lasts. Must-have for Bonemass.' },
+    { k:'Frost', n:'Frost', kind:'bad', from:'Frost damage: Drakes and Moder in the Mountains.', items:['Frost resistance mead'],
+      does:['Slows you down hard, then wears off quickly'],
+      tip:'Wet makes frost hits 1.5× stronger. Stay dry in the Mountains.' },
+    { k:'Lightning', n:'Lightning', kind:'bad', from:'Lightning damage.',
+      does:['Just a visual for 3 seconds'],
+      tip:'Wet makes lightning hits 1.5× stronger.' },
+    { k:'Smoked', n:'Smoked', kind:'bad', from:'Standing in smoke, mostly from a fire indoors with no way out for it.',
+      does:['2 damage every second, with no sound'],
+      tip:'<b>Fix:</b> leave a gap in the roof or use a chimney. Smoke rises and fills closed rooms.' },
+    { k:'Tarred', n:'Tarred', kind:'bad', from:'Walking into tar pits in the Plains, or hits from Growths.', items:['Tar'],
+      does:['Move 50% slower','Fire hurts 2×'],
+      tip:'Stay away from Fuling shamans and fire while tarred.' },
+    { k:'Slimed', n:'Slimed', kind:'bad', from:'The Queen\'s spit attack.',
+      does:['Move 50% slower','Fire hurts 2×'] },
+    { k:'Sick', n:'Feeling sick', kind:'bad', from:'Eating Bukeperries or Rotten meat.', items:['Bukeperries','Rotten meat'],
+      does:['15 seconds of no health or stamina regen and half speed','Every 2 seconds: 1 damage and one food is thrown up'],
+      tip:'<b>Useful:</b> eat Bukeperries to clear weak food so you can eat better food right away.' },
+    { k:'Encumbered', n:'Encumbered', kind:'bad', from:'Carrying more than you can (300 without gear).', items:['Megingjord','Mead of Troll Endurance'],
+      does:['Walk at crouch speed, no running, jumping, dodging or blocking','No stamina regen; moving drains 5 stamina per second'],
+      tip:'<b>Fix:</b> drop something. It ends the moment you\'re under the limit.' },
+    { k:'Immobilized', n:'Immobilized', kind:'foe', from:'Traps and Jade weapons, like the Staff of the Wild.', items:['Staff of the Wild'],
+      does:['Roots a creature in place for 10 seconds','It can still attack from where it stands'] },
+    { k:'Harpoon', n:'Harpooned', kind:'foe', from:'The Abyssal harpoon.', items:['Abyssal harpoon'],
+      does:['Pulls the target toward whoever threw it'],
+      tip:'Great for dragging Serpents to shore or animals into a pen. Bosses can\'t be harpooned.' },
+  ]},
+  { id:'g-gear', title:'Gear & set bonuses', sub:'Effects from trinkets, capes and full armor sets. Set bonuses need every piece of the set on.', fx:[
+    { k:'Megingjord', n:'Megingjord', kind:'good', from:'The Megingjord belt.', items:['Megingjord'], does:['+150 carry weight'] },
+    { k:'Feather', n:'Feather fall', kind:'good', from:'The Feather cape.', items:['Feather cape'], does:['You fall slowly and take no fall damage','Jumping costs 20% less stamina'] },
+    { k:'Wishbone', n:'Wishbone', kind:'good', from:'The Wishbone, which Bonemass drops.', items:['Wishbone'], does:['Pings when you\'re near hidden things: silver, buried treasure, muddy scrap piles'] },
+    { k:'Wisplight', n:'Wisplight', kind:'good', from:'The Wisplight.', items:['Wisplight'], does:['Clears the mist 10 m around you. You need it in the Mistlands'] },
+    { k:'Wind', n:'Wind run', kind:'good', from:'The Asksvin cloak.', items:['Asksvin cloak'], does:['Run faster with the wind at your back'] },
+    { k:'Fishing', n:'Fishing hat', kind:'good', from:'The Fishing hat.', items:['Fishing hat'], does:['Fishing +20','Swimming +20'] },
+    { k:'Barrier', n:'Magic barrier', kind:'good', from:'The Staff of Protection.', items:['Staff of Protection'], does:['A shield that soaks up 200–700 damage, more as the caster\'s skill rises'] },
+    { k:'Bear', n:'Berserk', kind:'good', from:'Full Bear set.', items:[['Headdress of the Bear','Bear set']], does:['Health regen +30%, stamina regen +15%','+10% slash and chop damage','Take 25% more blunt, slash and pierce damage'] },
+    { k:'Lox', n:'Boon of the Lox', kind:'good', from:'Full Lox fur set.', items:[['Lox fur hood','Lox fur set']], does:['Sneak +30','Bows +15'] },
+    { k:'Troll', n:'Sneaky', kind:'good', from:'Full Troll leather set.', items:[['Troll leather hood','Troll set']], does:['Sneak +15'] },
+    { k:'Root', n:'Improved archery', kind:'good', from:'Full Root set.', items:[['Root mask','Root set']], does:['Bows +15'] },
+    { k:'Fenris', n:'Fenris blessing', kind:'good', from:'Full Fenris set.', items:[['Fenris hood','Fenris set']], does:['Fire hurts you half as much','Unarmed +15'] },
+    { k:'Vilebone', n:'Vilebone wrath', kind:'good', from:'Full Vilebone set.', items:[['Vilebone visage','Vilebone set']], does:['Health regen +20%, stamina regen +40%','+20% blunt and pierce damage','Take 25% more blunt, slash and pierce damage'] },
+  ]},
+];
+
+const card = (f) => `<div class="fx" id="fx-${f.k}" data-kind="${f.kind}" style="--c:${COLOR[f.kind]}">
+  <div class="hd">${sx(IC[f.k], f.n, 46)}<div><h4>${esc(f.n)}</h4><span class="tag">${TAG[f.kind]}</span></div></div>
+  <p class="from">${esc(f.from)}</p>${chips(f.items)}
+  <ul>${f.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
+  ${f.tip ? `<p class="tip">${f.tip}</p>` : ''}</div>`;
+document.getElementById('groups').innerHTML = GROUPS.map(g => `<div class="grp" id="${g.id}"><h3 class="gt">${esc(g.title)}</h3><p class="gs">${esc(g.sub)}</p>
+  <div class="fxs">${g.fx.map(card).join('')}</div></div>`).join('');
+
+/* filter: text + good/bad */
+let kind = 'all';
+const qEl = document.getElementById('fxq');
+function applyFilter(){
+  const q = qEl.value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('.grp').forEach(g => {
+    let n = 0;
+    g.querySelectorAll('.fx').forEach(c => {
+      const ok = (kind === 'all' || c.dataset.kind === kind || (kind === 'good' && c.dataset.kind === 'foe'))
+        && (!q || c.textContent.toLowerCase().includes(q));
+      c.style.display = ok ? '' : 'none'; if (ok) n++;
+    });
+    g.style.display = n ? '' : 'none'; shown += n;
+  });
+  document.getElementById('noneleft').style.display = shown ? 'none' : 'block';
+}
+qEl.addEventListener('input', applyFilter);
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  kind = b.dataset.k; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); applyFilter();
+}));
+
+/* ---------- header, sub-nav, search ---------- */
+const NAV = [['basics','Rested & Wet'],['regen','Regen table'],['g-rest','Rest'],['g-weather','Weather'],['g-hazard','Hazards'],['g-gear','Gear & sets'],['tips','Tips']];
+VG.mountHeader({ current:'status', sub:`<nav class="pills" id="nav" aria-label="Sections">${NAV.map(([id,t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>` });
+VG.initSearch();
+VG.trackSections(document.getElementById('nav'), document.querySelectorAll('section.ss, .grp'));
+if (location.hash) { const t = document.querySelector(location.hash); if (t) setTimeout(() => t.scrollIntoView(), 50); }
+</script>
+</body>
+</html>

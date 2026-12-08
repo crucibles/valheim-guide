@@ -80,7 +80,7 @@ function mobRow(m){
 /* ---------- header ---------- */
 function mountHeader({current, sub=''}){
   const h = document.getElementById('site');
-  const L = [['index.html','Journey','journey'],['guide.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['bosses.html','Bosses','bosses'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['base.html','Base','base'],['guide.html#faq','FAQ','faq'],['guide.html#play','Play with us','play']];
+  const L = [['index.html','Journey','journey'],['guide.html','Guide','guide'],['items.html','Items','items'],['creatures.html','Creatures','creatures'],['bosses.html','Bosses','bosses'],['gear.html','Gear','gear'],['farming.html','Farming','farming'],['base.html','Base','base'],['status.html','Status','status'],['guide.html#faq','FAQ','faq'],['guide.html#play','Play with us','play']];
   h.innerHTML = `<div class="wrap bar1">
       <a class="brand" href="index.html">ᚠ Valheim Guide</a>
       <nav class="mainlinks" aria-label="Site">${L.map(([href,t,k]) => `<a href="${href}"${k===current?' class="cur" aria-current="page"':''}>${t}</a>`).join('')}</nav>
