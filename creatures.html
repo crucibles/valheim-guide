@@ -11,6 +11,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css?v=11">
 <style>
+  .mcard small.tm{color:#f0c987;margin-top:2px;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+  .mcard small.tm .ic{width:20px;height:20px;border-radius:5px}
+  .tame{border-color:rgba(215,166,74,.55);background:linear-gradient(180deg,rgba(215,166,74,.10),rgba(215,166,74,.02))}
+  .tame h3 .tg{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#1a1710;background:var(--gold);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+  .tame .lbl{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:14px 0 6px}
+  .tame .lbl:first-of-type{margin-top:4px}
+  .foods{display:flex;flex-wrap:wrap;gap:8px}
+  .food{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 10px 5px 5px;text-decoration:none;color:var(--text);font-size:14px;font-weight:600}
+  .food:hover{border-color:var(--gold)}
+  .food .ic{width:34px;height:34px}
+  .food.best{border-color:var(--gold)}
+  .food.best small{display:block;font-weight:400;color:var(--gold2);font-size:11.5px}
+  ol.tsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:#d9d2c2}
+  ol.tsteps b{color:var(--text)}
+  ul.tfacts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#cfc8b8}
+  .tame a.il{color:var(--gold2)}
   .mcard small.wk{color:#a7e2b0;margin-top:2px}
   .facts .mx{font-size:12px;color:var(--gold2);margin-left:4px;white-space:nowrap}
   .dmgcard{margin-top:16px}
@@ -121,6 +137,66 @@ const NOT_YET = ['Seal','Elaking','Eyeless One','Krigen','Hexen','Pulp','Ancesto
    Valheim multiplies each damage type by the creature's modifier for it:
    very weak x2, weak x1.5, resistant x0.5, very resistant x0.25, immune x0.
    Creatures ignore chop and pickaxe damage unless the wiki lists a modifier for it (Stone Golems: pickaxe). */
+/* ---------- taming: who can be tamed, what to feed it, and how ---------- */
+/* food: [item, note] (the first one is the easy pick); from the wiki's Taming page */
+const TAME = {
+  'boar': {food:[['Raspberries','easiest, Meadows'],['Blueberries'],['Mushroom'],['Carrot'],['Turnip'],['Onion']],
+    tips:['Boars <b>panic near fire</b>. Keep campfires and torches away from the pen until it is tame.',
+          'The first animal to tame: easy, and great for Leather scraps and meat.',
+          'Boars from abandoned farms and runestones always walk back to where they spawned. Breed them on the spot and move the piglets instead.'],
+    gives:['Boar meat','Leather scraps']},
+  'wolf': {food:[['Boar meat','easiest'],['Deer meat'],['Raw fish'],['Neck tail'],['Chicken meat'],['Lox meat'],['Sausages']],
+    tips:['Not Wolf, Bear or Seeker meat: wolves won\'t eat those.',
+          '<b>Starred wolves only spawn at night</b> and leave at dawn. Start feeding them at night, or trap them in a pit and stay close. Once taming starts, they stay.',
+          'Tamed wolves fight for you. Press <b>E</b> to make one follow or stay. They don\'t go through portals.',
+          'Breeding: another wolf within 3 m, at most 4 wolves within 10 m. Pups grow up in 50 minutes.'],
+    gives:['Wolf pelt','Wolf fang','Wolf meat']},
+  'lox': {food:[['Cloudberries','easiest, picked in the Plains'],['Barley'],['Flax']],
+    tips:['Lox <b>smash stone walls</b> when angry, and their stomp reaches over narrow ditches. Use a wide pit, or no pen at all.',
+          'They won\'t eat under a low roof: leave 8–10 m of open sky above them.',
+          'Trick from the wiki: sneak up and scatter Cloudberries where a herd grazes. Herds come back to the same spot, so you can tame the whole herd with no pen.',
+          'Ride one with a <b>Lox saddle</b>: faster than sprinting, and carry weight doesn\'t matter.',
+          'Breeding: another Lox within 8 m, at most 4 within 20 m. Calves grow up in 1 h 40 min.'],
+    gives:['Lox meat','Lox pelt']},
+  'asksvin': {food:[['Vineberry cluster'],['Smoke puff'],['Fiddlehead']],
+    tips:['<b>2-star Asksvin only spawn at night</b> and leave at dawn. Trap them in a pit, or start feeding before morning.',
+          'Angry Asksvin wreck stone walls in a few hits. Keep them away from your base when enemies are near.',
+          'Ride one with an <b>Asksvin saddle</b>. You can cross lava on it without taking damage.',
+          'They breed by laying eggs. Keep an Asksvin egg next to a fire for 30 minutes to hatch it, and don\'t pick it up (that resets the timer). The hatchling grows up in 50 minutes.'],
+    gives:['Asksvin Hide','Asksvin Tail']},
+  'moose': {food:[],
+    tips:['Moose can be tamed and ridden, but the wiki doesn\'t list what they eat yet. Try what Lox eat (Barley, Flax, Cloudberries) and check the wiki later.'],
+    gives:['Moose meat','Moose pelt']},
+  'hen': {hatch:true, food:[['Carrot seeds','easiest'],['Turnip seeds'],['Onion seeds'],['Beech seeds'],['Birch seeds'],['Barley'],['Dandelion']],
+    tips:['Hens are never wild. <b>Buy an Egg from Haldor</b> and put it on the ground next to a fire or other heat. It hatches into a chick that is already tame.',
+          'Feed hens and they lay eggs. Keep those warm and they hatch into more chicks.',
+          'Eggs are for cooking too, so hatch a few before eating them all.'],
+    gives:['Egg','Feathers','Chicken meat']},
+};
+TAME.chicken = TAME.hen;
+const tameOf = m => TAME[norm(m.name)];
+const il = n => { const it = findItem(n); return it ? `<a class="il" href="${itemUrl(it)}">${esc(it.name)}</a>` : esc(n); };
+const LINKABLE = /\b(Lox saddle|Asksvin saddle|Asksvin egg|Leather scraps)\b/g;
+function tameCard(m){
+  const t = tameOf(m); if (!t) return '';
+  const foods = t.food.map(([n, note], k) => { const it = findItem(n);
+    return `<a class="food${k ? '' : ' best'}" href="${it ? itemUrl(it) : '#'}">${icon(it || {name:n}, 34)}<span>${esc(it ? it.name : n)}${note && !k ? `<small>${esc(note)}</small>` : ''}</span></a>`; }).join('');
+  const whisper = findItem('Brew of Animal Whispers'), harpoon = findItem('Abyssal harpoon'), knife = findItem('Butcher knife');
+  const steps = t.hatch ? '' : `<div class="lbl">How to tame</div><ol class="tsteps">
+      <li><b>Trap it.</b> Dig a pit around it with a pickaxe, or let it chase you into a pen${harpoon ? `. An ${il(harpoon.name)} can drag it in` : ''}.</li>
+      <li><b>Drop food</b> where it can reach. Drop a whole stack: it eats one at a time and stays fed for 10 minutes.</li>
+      <li><b>Back off and wait.</b> It must be calm (no red !) and fed, with you within about 64 m. Yellow hearts mean it's working.</li>
+      <li><b>30 minutes</b> later it's tame${whisper ? `, or 15 minutes if you drink ${il(whisper.name)}` : ''}. About 3 food if nothing scares it.</li></ol>`;
+  return `<div class="card tame" id="tame"><h3>Taming<span class="tg">${t.hatch ? 'Hatch from eggs' : 'Tameable'}</span></h3>
+    ${t.food.length ? `<div class="lbl">${t.hatch ? 'Feed it' : 'Tame it with'}</div><div class="foods">${foods}</div>` : ''}
+    ${steps}
+    <div class="lbl">Tips</div><ul class="tfacts">${t.tips.map(x => `<li>${x.replace(LINKABLE, n => il(n))}</li>`).join('')}
+      ${t.hatch ? '' : `<li>Stars carry over: a tamed 2★ keeps its stars and passes them to its young, so tame starred ones for more loot.</li>
+      <li>Sleeping doesn't speed it up and wastes food. To kill a tame one, use a ${knife ? il(knife.name) : 'Butcher knife'}.</li>`}</ul>
+    ${t.gives?.length ? `<p class="note">Breed them for an endless supply of ${t.gives.map(il).join(', ')}.</p>` : ''}
+  </div>`;
+}
+
 const TIERS = [['vweak','Very weak',2,'weak'],['weak','Weak',1.5,'weak'],['resist','Resistant',0.5,'res'],['vresist','Very resistant',0.25,'res'],['immune','Immune',0,'imm']];
 const DTYPES = ['slash','pierce','blunt','chop','pickaxe','fire','frost','lightning','poison','spirit'];
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -258,7 +334,7 @@ one ? showMob(one) : showList();
 function showList(){
   const ORDER = [...BIOMES.map(b => b[0]), 'Other'];
   const FILTERS = [['All'], ...ORDER.map(b => [b]), ['Bosses'], ['Tameable']];
-  const inF = (m, f) => f === 'All' || (f === 'Bosses' ? m.boss : f === 'Tameable' ? /^yes/i.test(m.tame) : f === 'Other' ? mobBiome(m) === 'Other' : (m.biomes||[]).includes(f));
+  const inF = (m, f) => f === 'All' || (f === 'Bosses' ? m.boss : f === 'Tameable' ? !!tameOf(m) : f === 'Other' ? mobBiome(m) === 'Other' : (m.biomes||[]).includes(f));
   let cur = FILTERS.some(([f]) => f === params.get('biome')) ? params.get('biome') : 'All';
   main.innerHTML = `
     <div class="dbhead"><h1>Creatures</h1>
@@ -272,6 +348,7 @@ function showList(){
     const loot = (m.drops||[]).map(d => findItem(d.item)).filter(Boolean);
     return `<a class="mcard" href="${mobUrl(m)}">${portrait(m)}<div class="mc"><b>${esc(m.name)}</b>${m.boss?'<span class="tagboss">Boss</span>':''}
       <small>${esc((m.biomes||[]).join(', ') || 'Other')}${m.hp?.[0] ? ` · HP ${esc(m.hp[0])}` : ''}</small>
+      ${tameOf(m)?.food.length ? `<small class="tm">${tameOf(m).hatch ? 'Hatch, feed' : 'Tame'}: ${tameOf(m).food.slice(0,4).map(([n]) => { const it = findItem(n); return it ? `<span title="${esc(it.name)}">${icon(it,20)}</span>` : ''; }).join('')}</small>` : tameOf(m) ? '<small class="tm">Tameable</small>' : ''}
       ${weakTo(m).length ? `<small class="wk">Weak to ${esc(weakTo(m).join(', '))}</small>` : ''}
       ${loot.length ? `<div class="loot">${loot.map(it => `<span title="${esc(it.name)}">${icon(it,30)}</span>`).join('')}</div>` : ''}</div></a>`;
   };
@@ -328,6 +405,7 @@ function showMob(m){
       <div class="tp">${esc((m.biomes||[]).join(', ') || 'Other')}${m.hp?.[0] ? ` · ${esc(m.hp[0])} health` : ''}</div></div></div>
     <div class="detail">
       <div class="stack">
+        ${tameCard(m)}
         <div class="card"><h3>Loot <span class="count">· ${drops.length}</span></h3>${drops.length ? `<table class="loot-t">
           <thead><tr><th>Drop</th><th>0★</th><th>1★</th><th>2★</th></tr></thead><tbody>${drops.map(d => {
             const it = findItem(d.item), v = [d.s0, d.s1, d.s2];
