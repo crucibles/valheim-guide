@@ -37,6 +37,11 @@
   ol.steps a:hover{color:var(--gold2)}
   ol.steps .at{color:var(--gold2);white-space:nowrap}
   ol.steps small{color:var(--muted)}
+  .need{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+  .need p{margin:0}
+  .lvb{display:inline-block;background:var(--gold);color:#1a1710;font-weight:600;border-radius:999px;padding:0 9px;font-size:13px;margin-left:4px}
+  .upl{margin:0;padding-left:18px;font-size:14px;color:#cfc8b8}
+  .tile small .lv{color:var(--gold2)}
   .bchip{display:inline-block;font-size:11.5px;letter-spacing:.04em;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 8px;margin-top:3px}
   .nextup{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:linear-gradient(90deg,rgba(215,166,74,.14),rgba(215,166,74,.03));border:1px solid rgba(215,166,74,.4);border-radius:12px;padding:12px 14px;margin-bottom:14px}
   .nextup .lbl{flex-basis:100%;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
@@ -109,7 +114,8 @@ function showList(){
     <div id="list"></div>`;
   const listEl = document.getElementById('list'), fEl = document.getElementById('filter');
   const ents = VD.items.map(i => entry({ name:i.name, kind:i.type||'', place:itemGroup(i), ctx:i.desc, item:i }));
-  const tile = i => `<a class="tile" href="${itemUrl(i)}">${icon(i,42)}<div><b>${esc(i.name)}</b><small>${esc(i.type || itemGroup(i))}</small></div></a>`;
+  const tile = i => { const n = needOf(i);
+    return `<a class="tile" href="${itemUrl(i)}">${icon(i,42)}<div><b>${esc(i.name)}</b><small>${esc(i.type || itemGroup(i))}${n ? `<span class="lv"> · ${esc(n.at)}${n.lv ? ` lv ${n.lv}` : ''}</span>` : ''}</small></div></a>`; };
   function draw(){
     const q = fEl.value.trim();
     let pool = cur === 'All' ? VD.items : VD.items.filter(i => itemGroup(i) === cur);
@@ -264,7 +270,7 @@ function unlockNote(i){
     return `<p class="note"><b>How to build:</b> equip the ${hammer ? `<a href="${itemUrl(hammer)}">Hammer</a>` : 'Hammer'} and right-click to open the build menu${near ? `, standing near a ${linkName(near)}` : ''}. <b>Unlocks</b> once you have picked up ${list} at least once.</p>`;
   }
   const at = (i.src || []).filter(s => !/menu|inventory/i.test(s));
-  return `<p class="note"><b>Craft at:</b> ${at.length ? at.map(linkName).join(' or ') : 'your inventory crafting menu'}${i.stats?.['crafting level'] && +i.stats['crafting level'] > 1 ? ` (level ${esc(i.stats['crafting level'])})` : ''}. <b>Unlocks</b> once you have picked up ${list} at least once${at.length ? ` and built the ${esc(at[0].toLowerCase())}` : ''}.</p>`;
+  return `${needNote(i)}<p class="note">${needOf(i) ? '' : `<b>Craft at:</b> ${at.length ? at.map(linkName).join(' or ') : 'your inventory crafting menu'}. `}<b>Unlocks</b> once you have picked up ${list} at least once${at.length ? ` and built the ${esc(at[0].toLowerCase())}` : ''}.</p>`;
 }
 
 /* ---------- crafting station levels ---------- */
@@ -277,11 +283,43 @@ const stationTier = it => { const e = Object.entries(STATION_BIOME).find(([k]) =
 function stationOf(i){
   return (VD.stations || []).find(s => norm(s.name) === norm(i.name) || s.ext.some(e => norm(e) === norm(i.name)));
 }
+/* a station and its upgrades in build order: index 0 is level 1 */
+function stationLevels(st){
+  const ext = st.ext.map(findItem).filter(Boolean).map((it, n) => [it, n]).sort((a, b) => stationTier(a[0]) - stationTier(b[0]) || a[1] - b[1]).map(x => x[0]);
+  return [findItem(st.name), ...ext].filter(Boolean);
+}
+/* Which station an item is crafted at and the level it needs: {at, lv, st} (lv 0 = the wiki doesn't say). */
+const CRAFT_AT = ['Workbench','Forge','Black forge','Galdr table','Artisan table','Cauldron','Stonecutter','Fermenter','Mead ketill','Food preparation table','Stone oven'];
+function needOf(i){
+  if (!isCraft(i) || i.kind === 'structure') return null;
+  const at = (i.src || []).find(s => CRAFT_AT.some(c => norm(c) === norm(s))); if (!at) return null;
+  const st = (VD.stations || []).find(s => norm(s.name) === norm(at));
+  const it = findItem(at);
+  return {at: it ? it.name : at, lv: parseInt(i.stats?.['crafting level']) || 0, st};
+}
+/* "Forge level 3: the Forge plus any 2 upgrades, e.g. Forge cooler and Anvils" */
+function levelHow(n, lv){
+  const levels = n.st ? stationLevels(n.st) : [], ups = levels.slice(1, lv);
+  if (lv <= 1) return `just the ${esc(n.at.toLowerCase())}, no upgrades`;
+  if (levels.length && lv > levels.length) return `every upgrade (it only goes to level ${levels.length})`;
+  const eg = ups.map(u => `<a href="${itemUrl(u)}">${esc(u.name)}</a>`);
+  return `the ${esc(n.at.toLowerCase())} plus any ${lv - 1} upgrade${lv > 2 ? 's' : ''}${eg.length ? `, e.g. ${eg.length > 1 ? eg.slice(0, -1).join(', ') + ' and ' + eg.at(-1) : eg[0]}` : ''}`;
+}
+function needNote(i){
+  const n = needOf(i); if (!n) return '';
+  const atL = findItem(n.at) ? `<a href="${itemUrl(findItem(n.at))}">${esc(n.at)}</a>` : esc(n.at);
+  if (!n.lv) return `<p class="note"><b>Craft at:</b> ${atL}.${n.st ? " The wiki doesn't list which level it needs." : ''}</p>`;
+  const max = n.st ? stationLevels(n.st).length : 0;
+  const ups = [];
+  for (let q = 2; q <= (i.maxq || 1); q++) ups.push(`<li>Item level ${q}: ${esc(n.at)} level ${Math.min(n.lv + q - 1, max || 99)}</li>`);
+  return `<div class="need"><p><b>Craft at:</b> ${atL} <span class="lvb">level ${n.lv}</span></p>
+    <p class="note" style="margin:2px 0 0">Level ${n.lv} means ${levelHow(n, n.lv)}. Build upgrades close to it.</p>
+    ${ups.length ? `<p class="note" style="margin:8px 0 2px"><b>To upgrade it</b> (higher item level = more damage, armor and durability):</p><ul class="upl">${ups.join('')}</ul>` : ''}</div>`;
+}
 function stationCard(i){
   const st = stationOf(i); if (!st) return '';
   const base = findItem(st.name);
-  const ext = st.ext.map(findItem).filter(Boolean).map((it, n) => [it, n]).sort((a, b) => stationTier(a[0]) - stationTier(b[0]) || a[1] - b[1]).map(x => x[0]);
-  const levels = [base, ...ext].filter(Boolean);
+  const levels = stationLevels(st);
   const bchip = it => { const b = stationTier(it); return b > 7 ? '' : biomeChip(b); };
   const c = craftsAt(st.name, levels.length);
   return `<div class="card" id="levels"><h3>${esc(base ? base.name : st.name)} levels <span class="count">· ${levels.length} levels${c.list.length ? ` · ${c.list.length} recipes` : ''}</span></h3>
@@ -379,11 +417,12 @@ function showItem(i){
   const FOODK = ['health','stamina','eitr','duration','healing'], isFood = ['Food','Meads'].includes(g);
   const food = isFood ? FOODK.filter(k => st[k]).map(k => [cap(k), k==='duration' && /^\d+$/.test(st[k]) ? `${st[k]} s (${Math.round(st[k]/60)} min)` : st[k]]) : [];
   const ATTACK = {stamina:'Stamina per attack', eitr:'Eitr per attack'};
-  const other = Object.keys(st).filter(k => !DMG.includes(k) && !['buy','sell'].includes(k) && !(isFood && FOODK.includes(k)))
+  const other = Object.keys(st).filter(k => !DMG.includes(k) && !['buy','sell', ...(needOf(i)?.lv ? ['crafting level'] : [])].includes(k) && !(isFood && FOODK.includes(k)))
     .map(k => [LABEL[k] || (!isFood && ATTACK[k]) || cap(k), String(st[k]).replace(/\s*\*\s*/g,' · ')]);
   const facts = [
     ['Type', esc(i.type || g)],
     i.src?.length && ['Made at / from', i.src.map(linkName).join(', ')],
+    needOf(i)?.lv && ['Station level', `${needOf(i).at} level ${needOf(i).lv}`],
     i.weight != null && ['Weight', i.weight],
     i.stack != null && ['Stack size', i.stack],
     i.tp && ['Teleportable', esc(i.tp)],
@@ -399,7 +438,7 @@ function showItem(i){
       <div class="stack">
         ${i.about ? `<div class="card"><p>${esc(i.about)}</p></div>` : ''}
         ${stationOf(i) && norm(stationOf(i).name) === norm(i.name) ? stationCard(i) : ''}
-        ${i.mats?.length ? `<div class="card"><h3>Recipe${st['crafting level'] ? ` <span class="count">· station level ${esc(st['crafting level'])}</span>` : ''}</h3><div class="mats">${i.mats.map(([n,q]) => {
+        ${i.mats?.length ? `<div class="card"><h3>Recipe${needOf(i)?.lv ? ` <span class="count">· ${esc(needOf(i).at)} level ${needOf(i).lv}</span>` : ''}</h3><div class="mats">${i.mats.map(([n,q]) => {
           const it = findItem(n); return it ? `<a class="mat" href="${itemUrl(it)}">${icon(it,38)}<div><b>${esc(it.name)}</b><small>× ${q}</small></div></a>`
             : `<div class="mat">${icon({name:n},38)}<div><b>${esc(n)}</b><small>× ${q}</small></div></div>`; }).join('')}</div>
           ${unlockNote(i)}</div>` : ''}
