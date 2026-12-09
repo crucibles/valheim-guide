@@ -11,6 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css?v=11">
 <style>
+  .tamehead{display:flex;gap:14px;align-items:center;margin:4px 0 10px}
+  .tamehead .pt{width:76px;height:76px;border-radius:14px;border:1px solid var(--gold)}
+  .tamehead h2{margin:0;font-family:Cinzel,serif;color:var(--gold2);font-size:24px}
+  .tamehead .lbl{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .tamehead a.il{color:var(--gold2);font-size:14px}
+  #list > .tame{margin-bottom:18px}
   .mcard small.tm{color:#f0c987;margin-top:2px;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
   .mcard small.tm .ic{width:20px;height:20px;border-radius:5px}
   .tame{border-color:rgba(215,166,74,.55);background:linear-gradient(180deg,rgba(215,166,74,.10),rgba(215,166,74,.02))}
@@ -356,8 +362,16 @@ function showList(){
   function draw(){
     const q = fEl.value.trim();
     if (q) {
-      const hits = rank(ents, q, 200).map(h => h.e.mob).filter(m => inF(m, cur));
-      listEl.innerHTML = hits.length ? `<div class="mcards">${hits.map(card).join('')}</div>` : `<p class="sub">Nothing matches “${esc(q)}”.</p>`;
+      /* "tame lox", "how to tame a wolf", "taming": drop the taming words, keep the creature */
+      const wantsTame = /\btam(e|ed|ing)\b/i.test(q);
+      const qq = q.replace(/\b(how|to|do|i|you|a|an|the|tame|tamed|taming|breed|breeding|ride|riding)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+      let hits = qq ? rank(ents, qq, 200).map(h => h.e.mob).filter(m => inF(m, cur)) : VD.mobs.filter(m => tameOf(m));
+      if (wantsTame) hits = [...hits.filter(m => tameOf(m)), ...hits.filter(m => !tameOf(m))];
+      /* the best match can be tamed: show how, step by step, above the results */
+      const top = hits[0] && tameOf(hits[0]) && (wantsTame || !qq || norm(hits[0].name).startsWith(norm(qq).slice(0, 3))) ? hits[0] : null;
+      const guide = top && qq ? `<div class="tamehead"><a href="${mobUrl(top)}">${portrait(top)}</a><div><div class="lbl">How to tame</div><h2>${esc(top.name)}</h2>
+          <a class="il" href="${mobUrl(top)}#tame">Open the ${esc(top.name)} page →</a></div></div>${tameCard(top)}` : '';
+      listEl.innerHTML = guide + (hits.length ? `${guide ? '<div class="grouph"><h2>All matches</h2></div>' : ''}<div class="mcards">${hits.map(card).join('')}</div>` : `<p class="sub">Nothing matches “${esc(q)}”.</p>`);
       document.getElementById('cnt').textContent = `${hits.length} found`;
       return;
     }
@@ -379,6 +393,7 @@ function showList(){
     draw();
   });
   fEl.addEventListener('input', draw);
+  if (params.get('q')) fEl.value = params.get('q');
   draw();
 }
 
