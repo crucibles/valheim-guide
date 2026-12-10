@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="assets/site.css?v=12">
 <style>
   /* armor-by-biome chart */
   .chart{position:relative;margin:8px 0 6px}
@@ -73,10 +73,10 @@
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
 <script src="assets/data.js?v=9"></script>
-<script src="assets/common.js?v=12"></script>
+<script src="assets/common.js?v=13"></script>
 <script src="assets/loadouts.js?v=1"></script>
 <script>
-const {VD, esc, norm, BIOMES, BIOME_COLOR, findItem, itemUrl, icon, itemGroup} = VG;
+const {VD, esc, norm, BIOMES, BIOME_COLOR, findItem, itemUrl, icon, itemGroup, setCost, costChips} = VG;
 const BIOME_IDS = {Meadows:'meadows','Black Forest':'blackforest',Swamp:'swamp',Mountains:'mountains',Plains:'plains',Mistlands:'mistlands',Ashlands:'ashlands','Deep North':'deepnorth'};
 
 /* Our suggestions per biome. Names are wiki names; anything the wiki lacks is skipped,
@@ -211,6 +211,7 @@ function setHTML(s, role, main){
       <div class="pieces">${s.pieces.map(p => `<a class="piece" href="${itemUrl(p)}">${icon(p,30)}${esc(p.name)}<small>${esc(p.stats?.armor || '')}</small></a>`).join('')}</div>
       ${s.eff ? `<div class="eff"><b>Set bonus:</b> ${esc(s.eff.replace(/\s*\*\s*/g,' · '))}</div>` : ''}
       ${s.notes.length ? `<div class="eff">${s.notes.map(esc).join(' · ')}</div>` : ''}
+      ${s.pieces.length > 1 && setCost(s).mats.length ? `<div class="cost"><div class="t">Full set, no upgrades</div>${costChips(setCost(s).mats, 22)}</div>` : ''}
     </div></div>`;
 }
 

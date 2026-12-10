@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://static.wikia.nocookie.net">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="assets/site.css?v=12">
 <style>
   .gl-list{display:flex;flex-direction:column;gap:8px}
   .gl-row{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -85,9 +85,9 @@
 <a class="top" href="#" aria-label="Back to top">↑</a>
 
 <script src="assets/data.js?v=9"></script>
-<script src="assets/common.js?v=12"></script>
+<script src="assets/common.js?v=13"></script>
 <script>
-const {VD, esc, norm, GROUPS, itemGroup, findItem, findMob, itemById, itemUrl, mobUrl, wikiUrl, icon, portrait, rank, entry, craftsAt, craftLevel, craftFooter} = VG;
+const {VD, esc, norm, GROUPS, itemGroup, findItem, findMob, itemById, itemUrl, mobUrl, wikiUrl, icon, portrait, rank, entry, craftsAt, craftLevel, craftFooter, setOf, setCost, costChips} = VG;
 VG.mountHeader({current:'items'});
 VG.initSearch();
 document.getElementById('built').textContent = `Data refreshed ${VD.built}.`;
@@ -273,6 +273,17 @@ function unlockNote(i){
   return `${needNote(i)}<p class="note">${needOf(i) ? '' : `<b>Craft at:</b> ${at.length ? at.map(linkName).join(' or ') : 'your inventory crafting menu'}. `}<b>Unlocks</b> once you have picked up ${list} at least once${at.length ? ` and built the ${esc(at[0].toLowerCase())}` : ''}.</p>`;
 }
 
+/* ---------- full set: what one whole set costs, no upgrades ---------- */
+function setCard(i){
+  const set = setOf(i); if (!set) return '';
+  const c = setCost(set); if (!c.mats.length) return '';
+  return `<div class="card setcost" id="set"><h3>Full ${esc(set.name)} <span class="count">· ${c.pieces.length} pieces · ${c.armor} armor · no upgrades</span></h3>
+    <div class="lbl" style="margin-top:4px">Total to collect for the whole set</div>${costChips(c.mats)}
+    <div class="lbl">Pieces</div><div class="scp">${c.pieces.map(p => `<a class="${p === i ? 'me' : ''}" href="${itemUrl(p)}">${icon(p,34)}<b>${esc(p.name)}${p.stats?.armor ? ` <small>· ${esc(p.stats.armor)} armor</small>` : ''}</b>
+      <small>${(p.mats || []).map(([n, q]) => `${q} ${esc(findItem(n)?.name || n)}`).join(', ')}</small></a>`).join('')}</div>
+    <p class="note">Freshly crafted pieces (item level 1). Upgrading costs extra per piece: see each piece's page.</p></div>`;
+}
+
 /* ---------- crafting station levels ---------- */
 const STATION_BIOME = {'Workbench':0,'Chopping block':0,'Tanning rack':0,'Adze':1,'Tool shelf':3,
   'Forge':1,'Forge cooler':1,'Anvils':1,'Smith\'s anvil':2,'Forge toolrack':2,'Forge bellows':2,'Grinding wheel':2,
@@ -436,6 +447,7 @@ function showItem(i){
     <div class="dhero">${icon(i,112)}<div><h1>${esc(i.name)}</h1><div class="tp">${esc(i.type || g)}</div>${i.desc ? `<q>${esc(i.desc)}</q>` : ''}</div></div>
     <div class="detail">
       <div class="stack">
+        ${setCard(i)}
         ${i.about ? `<div class="card"><p>${esc(i.about)}</p></div>` : ''}
         ${stationOf(i) && norm(stationOf(i).name) === norm(i.name) ? stationCard(i) : ''}
         ${i.mats?.length ? `<div class="card"><h3>Recipe${needOf(i)?.lv ? ` <span class="count">· ${esc(needOf(i).at)} level ${needOf(i).lv}</span>` : ''}</h3><div class="mats">${i.mats.map(([n,q]) => {

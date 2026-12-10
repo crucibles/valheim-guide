@@ -268,6 +268,16 @@ function craftLevel(c, lv, open = true){
     ${u.length ? `<div class="crh">Upgrades (→ item level)</div><div class="crl">${u.map(([it, q]) => craftChip(c, it, q)).join('')}</div>` : ''}</details>`;
 }
 /* notes + the flat list for stations whose recipes have no levels on the wiki (Cauldron) */
+/* One whole armor set at item level 1 (no upgrades): its pieces and every material added up. */
+function setOf(it){ return it && (VD.sets || []).find(s => s.pieces.length > 1 && s.pieces.some(p => norm(p) === norm(it.name))); }
+function setCost(set){
+  const pieces = set.pieces.map(p => typeof p === 'string' ? findItem(p) : p).filter(Boolean), tot = new Map();
+  pieces.forEach(p => (p.mats || []).forEach(([n, q]) => { const k = findItem(n)?.name || n; tot.set(k, (tot.get(k) || 0) + q); }));
+  return {pieces, mats: [...tot].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+    armor: pieces.reduce((a, p) => a + (parseFloat(p.stats?.armor) || 0), 0)};
+}
+const costChips = (mats, px = 30) => `<div class="scm">${mats.map(([n, q]) => { const it = findItem(n);
+  return `<a class="sc" href="${it ? itemUrl(it) : '#'}" title="${esc(n)}">${icon(it || {name:n}, px)}<span><b>${q}</b> ${esc(n)}</span></a>`; }).join('')}</div>`;
 function craftFooter(c, stLabel){
   return `${!c.leveled && c.list.length ? `<details class="cr all" open><summary>Recipes made here: ${c.list.length}</summary><div class="crl">${[...c.list].sort(byGroup).map(it => craftChip(c, it)).join('')}</div>
       <p class="note">The wiki doesn't say which ${esc(stLabel)} level each of these needs.</p></details>` : ''}
@@ -276,5 +286,5 @@ function craftFooter(c, stLabel){
 }
 
 window.VG = { VD, esc, norm, BIOMES, BIOME_COLOR, GROUPS, itemGroup, findItem, findMob, itemById, mobById, itemUrl, mobUrl, wikiUrl,
-  icon, portrait, mobRow, mobBiome, bossFirst, mountHeader, trackSections, initSearch, addEntries, rank, entry, known, craftsAt, craftLevel, craftFooter };
+  icon, portrait, mobRow, mobBiome, bossFirst, mountHeader, trackSections, initSearch, addEntries, rank, entry, known, craftsAt, craftLevel, craftFooter, setOf, setCost, costChips };
 })();

@@ -229,3 +229,22 @@ a.lo-it:hover{border-color:var(--gold);color:var(--gold2)}
 .boss a.lo-f{padding:4px 8px}.boss a.lo-f .ic{width:28px!important;height:28px!important}
 .boss a.lo-f div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .boss .lo-tot{margin-bottom:8px}
+
+/* full-set cost */
+.scm{display:flex;flex-wrap:wrap;gap:8px}
+a.sc{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px 11px 4px 4px;font-size:14px}
+a.sc:hover{border-color:var(--gold)}
+a.sc b{color:var(--gold2);font-size:16px;margin-right:2px}
+.setcost{border-color:rgba(215,166,74,.55);background:linear-gradient(180deg,rgba(215,166,74,.09),rgba(215,166,74,.02))}
+.setcost .lbl{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:14px 0 7px}
+.scp{display:flex;flex-direction:column;gap:6px}
+.scp a{display:grid;grid-template-columns:34px 1fr;gap:3px 10px;align-items:center;text-decoration:none;color:var(--text);padding:4px 6px;margin:0 -6px;border-radius:8px}
+.scp a:hover{background:var(--panel2)}
+.scp a.me{background:rgba(215,166,74,.12)}
+.scp .ic{width:34px;height:34px;grid-row:span 2}
+.scp b{font-weight:600;font-size:14.5px}
+.scp small{color:var(--muted);font-size:12.5px}
+.set .cost{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.set .cost .t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.set .cost a.sc{font-size:12.5px;padding:2px 8px 2px 2px;gap:6px}
+.set .cost a.sc b{font-size:14px}
